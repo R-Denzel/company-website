@@ -1,4 +1,4 @@
-# FutureTech - Futuristic Company Website
+# FutureTech -  Company Website
 
 A modern, professional, and creative company website built with React, Tailwind CSS, and Framer Motion. Features a futuristic design with dark/light mode toggle, smooth animations, and responsive layout.
 
