@@ -9,6 +9,7 @@ import { prefersReducedMotion } from '../lib/gsap';
 
 const explore = [
   { name: 'Solutions', href: '/solutions' },
+  { name: 'Consultancy', href: '/consultancy' },
   { name: 'Products', href: '/products' },
   { name: 'Work', href: '/work' },
   { name: 'Pricing', href: '/pricing' },

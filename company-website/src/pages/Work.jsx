@@ -1,3 +1,4 @@
+import { ArrowUpRight } from 'lucide-react';
 import Button from '../components/Button';
 import CallToAction from '../components/CallToAction';
 import PageIntro from '../components/PageIntro';
@@ -5,7 +6,12 @@ import ProjectGrid from '../components/ProjectGrid';
 import usePageMotion from '../hooks/usePageMotion';
 import useSeo from '../hooks/useSeo';
 import { caseStudyStandard, concepts, publishedCaseStudies } from '../content/caseStudies';
+import StatusBadge from '../components/StatusBadge';
 import { productCards, sampleCards } from '../data/portfolio';
+
+const formatMilestoneDate = (isoDate) =>
+  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+    .format(new Date(`${isoDate}T00:00:00Z`));
 
 const Work = () => {
   const motion = usePageMotion();
@@ -68,16 +74,43 @@ const Work = () => {
       <section className="shell border-t border-line section" aria-labelledby="concept-heading">
         <div className="split">
           <h2 id="concept-heading" data-split className="text-heading">Concepts in development</h2>
-          <p data-fade className="max-w-xl text-muted">Ideas we are exploring. They are not launched products.</p>
+          <p data-fade className="max-w-xl text-muted">
+            Early products and ideas we are developing. Items marked beta are available to early users; concepts are not yet launched.
+          </p>
         </div>
         <div className="mt-10">
           {concepts.map((concept) => (
             <article key={concept.name} data-fade className="grid gap-3 border-t border-line py-8 lg:grid-cols-2 lg:gap-16">
               <div>
-                <h3 className="text-subheading">{concept.name}</h3>
+                <div className="flex flex-wrap items-center gap-3">
+                  <h3 className="text-subheading">{concept.name}</h3>
+                  {concept.status && <StatusBadge status={concept.status} />}
+                </div>
                 <p className="mt-1 text-sm text-muted">{concept.category}</p>
+                {concept.milestone && (
+                  <p className="mt-3 text-sm text-ink">
+                    <span className="text-muted">{concept.milestone.label}: </span>
+                    <time dateTime={concept.milestone.date} className="font-medium">
+                      {formatMilestoneDate(concept.milestone.date)}
+                    </time>
+                  </p>
+                )}
               </div>
-              <p className="max-w-xl text-muted">{concept.description}</p>
+              <div className="max-w-xl">
+                <p className="text-muted">{concept.description}</p>
+                {concept.link && (
+                  <a
+                    href={concept.link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group mt-5 inline-flex items-center gap-2 text-sm font-medium text-brand-deep"
+                  >
+                    {concept.link.label}
+                    <span className="sr-only"> (opens in a new tab)</span>
+                    <ArrowUpRight aria-hidden="true" className="h-4 w-4 transition-transform duration-300 ease-soft group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  </a>
+                )}
+              </div>
             </article>
           ))}
         </div>

@@ -5,6 +5,7 @@ import Footer from './components/Footer';
 import PageTransition from './components/PageTransition';
 import Home from './pages/Home';
 import About from './pages/About';
+import Consultancy from './pages/Consultancy';
 import Contact from './pages/Contact';
 import Market from './pages/Market';
 import Opportunities from './pages/Opportunities';
@@ -20,6 +21,7 @@ import { sampleFor, samples } from './samples/registry';
 const pageNames = {
   '': 'Home',
   about: 'About',
+  consultancy: 'Consultancy',
   contact: 'Contact',
   kenya: 'Kenya',
   opportunities: 'Opportunities',
@@ -74,6 +76,7 @@ function App() {
                   <Route path="/" element={<Home />} />
                   <Route path="/solutions" element={<Solutions />} />
                   <Route path="/solutions/:id" element={<Solution />} />
+                  <Route path="/consultancy" element={<Consultancy />} />
                   <Route path="/products" element={<Products />} />
                   <Route path="/products/:id" element={<Product />} />
                   <Route path="/work" element={<Work />} />

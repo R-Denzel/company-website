@@ -17,8 +17,11 @@ export const caseStudyStandard = [
 export const concepts = [
   {
     name: 'Handyman App',
-    category: 'Service marketplace · Concept',
-    description: 'A proposed mobile and web platform to help people find and book help for home repairs and maintenance.',
+    category: 'Service marketplace · Mobile and web',
+    status: 'Beta',
+    milestone: { label: 'Beta release', date: '2026-12-05' },
+    link: { label: 'Try the beta', href: 'https://handyman-app-phi-six.vercel.app/' },
+    description: 'A mobile and web platform that helps people find and book help for home repairs and maintenance. The beta release opens the service to early users while we refine it with their feedback.',
   },
   {
     name: 'AI Chat & Counsel App',

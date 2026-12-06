@@ -7,6 +7,7 @@ import { gsap, prefersReducedMotion, useGSAP } from '../lib/gsap';
 
 const navigation = [
   { name: 'Solutions', href: '/solutions' },
+  { name: 'Consultancy', href: '/consultancy' },
   { name: 'Products', href: '/products' },
   { name: 'Work', href: '/work' },
   { name: 'Pricing', href: '/pricing' },

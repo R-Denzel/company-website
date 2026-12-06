@@ -111,6 +111,69 @@
     @apply grid gap-8 lg:grid-cols-2 lg:gap-16;
   }
 
+  /* Consultancy tile body: introduction and service list (see ConsultancyTile.jsx). */
+  .tile-body {
+    display: grid;
+  }
+
+  .tile-intro,
+  .tile-services {
+    transition:
+      opacity 0.45s cubic-bezier(0.25, 0.74, 0.22, 0.99),
+      transform 0.55s cubic-bezier(0.25, 0.74, 0.22, 0.99),
+      visibility 0.45s,
+      grid-template-rows 0.55s cubic-bezier(0.25, 0.74, 0.22, 0.99),
+      margin-top 0.55s cubic-bezier(0.25, 0.74, 0.22, 0.99);
+  }
+
+  /* With a mouse: both layers share one cell, so the card keeps its size while they swap. */
+  @media (hover: hover) and (pointer: fine) {
+    .tile-intro,
+    .tile-services {
+      grid-area: 1 / 1;
+    }
+
+    .tile-services {
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+
+    [data-expanded='true'] .tile-intro {
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(-0.5rem);
+    }
+
+    [data-expanded='true'] .tile-services {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* On touch screens: the list opens below the introduction. */
+  @media not all and (hover: hover) and (pointer: fine) {
+    .tile-services {
+      display: grid;
+      grid-template-rows: 0fr;
+      visibility: hidden;
+      opacity: 0;
+    }
+
+    .tile-services > div {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    [data-expanded='true'] .tile-services {
+      grid-template-rows: 1fr;
+      visibility: visible;
+      opacity: 1;
+      margin-top: 1.25rem;
+    }
+  }
+
   .field {
     @apply mt-2 block w-full rounded-none border-0 border-b border-line bg-transparent px-0 py-3 text-base text-ink outline-none transition-colors duration-300 placeholder:text-muted hover:border-muted focus:border-brand;
   }
