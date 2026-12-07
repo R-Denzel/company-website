@@ -5,6 +5,7 @@ import Footer from './components/Footer';
 import PageTransition from './components/PageTransition';
 import Home from './pages/Home';
 import About from './pages/About';
+import CaseStudy from './pages/CaseStudy';
 import Consultancy from './pages/Consultancy';
 import Contact from './pages/Contact';
 import Market from './pages/Market';
@@ -80,6 +81,7 @@ function App() {
                   <Route path="/products" element={<Products />} />
                   <Route path="/products/:id" element={<Product />} />
                   <Route path="/work" element={<Work />} />
+                  <Route path="/work/case-studies/:id" element={<CaseStudy />} />
                   <Route path="/pricing" element={<Pricing />} />
                   <Route path="/uganda" element={<Market key="ug" code="ug" />} />
                   <Route path="/kenya" element={<Market key="ke" code="ke" />} />

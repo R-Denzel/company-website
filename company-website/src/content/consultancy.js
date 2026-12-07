@@ -24,9 +24,12 @@ export const consultancyCta = {
   service: 'Business & technology consultancy',
 };
 
+export const findConsultancyArea = (id) => consultancyAreas.find((area) => area.id === id);
+
 export const consultancyAreas = [
   {
     id: 'digital-transformation',
+    short: 'Digital transformation',
     name: 'Digital Transformation Consultancy',
     icon: Waypoints,
     description: 'Helping organisations modernise their operations through strategic technology adoption and digital innovation.',
@@ -42,6 +45,7 @@ export const consultancyAreas = [
   },
   {
     id: 'ai-automation',
+    short: 'AI and automation',
     name: 'AI & Business Automation Consultancy',
     icon: BrainCircuit,
     description: 'Helping businesses harness artificial intelligence and intelligent automation to improve productivity, streamline operations and make better decisions.',
@@ -58,6 +62,7 @@ export const consultancyAreas = [
   },
   {
     id: 'it-strategy',
+    short: 'IT strategy',
     name: 'IT Strategy & Technology Advisory',
     icon: Compass,
     description: 'Providing strategic technology guidance to help organisations make informed IT investments and build sustainable technology environments.',
@@ -74,6 +79,7 @@ export const consultancyAreas = [
   },
   {
     id: 'cybersecurity',
+    short: 'Cybersecurity and data protection',
     name: 'Cybersecurity & Data Protection Advisory',
     icon: ShieldCheck,
     description: 'Helping organisations strengthen their digital security, protect information assets and establish responsible data management practices.',
@@ -90,6 +96,7 @@ export const consultancyAreas = [
   },
   {
     id: 'data-analytics',
+    short: 'Data and BI',
     name: 'Data Analytics & Business Intelligence',
     icon: ChartNoAxesCombined,
     description: 'Transforming organisational data into meaningful insights that support better business decisions and improved performance.',
@@ -106,6 +113,7 @@ export const consultancyAreas = [
   },
   {
     id: 'cloud-infrastructure',
+    short: 'Cloud and infrastructure',
     name: 'Cloud & Infrastructure Consultancy',
     icon: ServerCog,
     description: 'Helping organisations develop reliable, scalable and efficient technology infrastructure.',
@@ -122,6 +130,7 @@ export const consultancyAreas = [
   },
   {
     id: 'project-management',
+    short: 'IT project management',
     name: 'IT Project Management & Systems Advisory',
     icon: SquareKanban,
     description: 'Supporting organisations in planning, managing and successfully delivering technology initiatives.',
@@ -138,6 +147,7 @@ export const consultancyAreas = [
   },
   {
     id: 'ict-training',
+    short: 'ICT training',
     name: 'ICT Training & Capacity Building',
     icon: GraduationCap,
     description: 'Equipping teams and organisations with the digital knowledge and practical skills needed to thrive in an increasingly technology-driven environment.',

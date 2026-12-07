@@ -1,6 +1,7 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import Button from '../components/Button';
 import CallToAction from '../components/CallToAction';
+import CaseStudyExplorer from '../components/CaseStudyExplorer';
 import PageIntro from '../components/PageIntro';
 import ProjectGrid from '../components/ProjectGrid';
 import usePageMotion from '../hooks/usePageMotion';
@@ -15,21 +16,51 @@ const formatMilestoneDate = (isoDate) =>
 
 const Work = () => {
   const motion = usePageMotion();
-  useSeo('Work', 'Case studies, product walkthroughs, demonstration websites and concepts from FutureTech Africa.');
+  useSeo('Work', 'Research-based case studies, product walkthroughs, demonstration websites and concepts from FutureTech Africa.');
 
   return (
     <div ref={motion}>
       <PageIntro title="Work you can open and try.">
-        We keep customer case studies, our own products, demonstrations and early concepts clearly apart.
+        Research-based case studies, our own products, demonstrations and early concepts, each clearly labelled for what it is.
       </PageIntro>
 
+      <nav aria-label="Work sections" className="shell grid gap-px overflow-hidden border-b border-line bg-line sm:grid-cols-2">
+        {[
+          ['#case-studies', 'Case studies', 'Research-backed explorations of business challenges and how we would solve them.'],
+          ['#projects', 'Projects and solutions', 'Products, websites and applications you can open and try today.'],
+        ].map(([href, title, text]) => (
+          <a key={href} href={href} className="group bg-paper py-8 sm:px-8 sm:first:pl-0">
+            <span className="flex items-center gap-2 text-subheading transition-colors duration-300 group-hover:text-brand-deep">
+              {title}
+              <ArrowDown aria-hidden="true" className="h-5 w-5 transition-transform duration-300 ease-soft group-hover:translate-y-0.5" />
+            </span>
+            <span className="mt-2 block max-w-md text-muted">{text}</span>
+          </a>
+        ))}
+      </nav>
+
       <section id="case-studies" className="shell scroll-mt-24 section" aria-labelledby="cases-heading">
-        <div className="split">
+        <div className="split mb-10">
           <h2 id="cases-heading" data-split className="text-heading">Case studies</h2>
+          <div data-fade>
+            <p className="max-w-xl text-muted">
+              Challenges we see across East African organisations, the published research behind them, and how we would approach each one.
+            </p>
+            <p className="mt-3 max-w-xl text-sm text-muted">
+              These are industry scenarios, not client engagements. Research figures are cited; solutions and outcomes are our proposals.
+            </p>
+          </div>
+        </div>
+        <CaseStudyExplorer />
+      </section>
+
+      <section id="client-work" className="shell scroll-mt-24 border-t border-line section" aria-labelledby="client-heading">
+        <div className="split">
+          <h2 id="client-heading" data-split className="text-heading">Client case studies</h2>
           <div data-fade>
             {publishedCaseStudies.length === 0 && (
               <p className="max-w-xl text-muted">
-                No case studies are published yet. We publish one only with the customer’s permission and results we can evidence.
+                No client case studies are published yet. We publish one only with the customer’s permission and results we can evidence. Each will meet this standard:
               </p>
             )}
           </div>
@@ -53,7 +84,7 @@ const Work = () => {
         </dl>
       </section>
 
-      <section className="shell border-t border-line section" aria-labelledby="walk-heading">
+      <section id="projects" className="shell scroll-mt-24 border-t border-line section" aria-labelledby="walk-heading">
         <div className="split mb-10">
           <h2 id="walk-heading" data-split className="text-heading">Product walkthroughs</h2>
           <p data-fade className="max-w-xl text-muted">Our own products, in beta. These are not customer case studies.</p>

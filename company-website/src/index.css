@@ -220,6 +220,18 @@
   }
 }
 
+/* Cards that come back into a filtered grid rise softly into place. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+.rise-in {
+  animation: rise-in 0.6s cubic-bezier(0.25, 0.74, 0.22, 0.99) both;
+}
+
 /* Gives descenders room inside SplitText line masks. */
 .split-line-mask {
   padding-bottom: 0.12em;

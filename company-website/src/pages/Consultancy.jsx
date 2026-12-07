@@ -31,7 +31,7 @@ const Consultancy = () => {
 
         <ul className="mt-12 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {consultancyAreas.map((area, index) => (
-            <li key={area.id} data-fade>
+            <li key={area.id} id={area.id} data-fade className="scroll-mt-28">
               <ConsultancyTile area={area} index={index} />
             </li>
           ))}
