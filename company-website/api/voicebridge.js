@@ -11,6 +11,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
 import { ASSISTANT_NAME, commonKnowledge, findScenario, scenarios } from '../src/voicebridge/scenarios.js';
+import { localizeScenario } from '../src/voicebridge/language.js';
 
 const MODEL = process.env.VOICEBRIDGE_MODEL || 'claude-opus-5-5';
 const MAX_TURNS = 40;
@@ -33,7 +34,7 @@ const isRateLimited = (key) => {
 const isConfigured = () => Boolean(process.env.ANTHROPIC_API_KEY) && process.env.VOICEBRIDGE_AI !== 'off';
 
 /** Everything the model may say about one business, and how it must behave. */
-const systemPrompt = (scenario) => {
+const systemPrompt = (scenario, language = 'en') => {
   const knowledge = [...scenario.knowledge, ...commonKnowledge]
     .map((item) => `- ${item.topic}: ${typeof item.answer === 'function' ? item.answer(scenario) : item.answer}`)
     .join('\n');
@@ -46,7 +47,10 @@ const systemPrompt = (scenario) => {
 
   return `You are ${ASSISTANT_NAME}, the AI voice receptionist for ${scenario.business.name}, a ${scenario.business.kind.toLowerCase()} in ${scenario.business.location}. This is a public product demonstration; the business is fictional.
 
-You are on a phone call. You opened the call by saying: "${scenario.greeting}"
+You are on a phone call. You opened the call by saying: "${localizeScenario(scenario, language).greeting}"
+${language === 'sw'
+    ? 'Language: speak natural, polite Kiswahili as used in Kenya, Uganda and Tanzania, whatever language the caller uses. Give times the Swahili way (10 am is "saa nne asubuhi"). Write every captured value in English for the staff record: dates as an English weekday and date, for example "Friday 11 December", times as Morning, Afternoon, Evening or a clock time such as "10 am".'
+    : 'Language: speak British English. Callers may mix in Kiswahili; understand it and reply in English.'}
 
 Approved knowledge. Answer only from this; never invent prices, availability, people or policies:
 ${knowledge}
@@ -56,7 +60,7 @@ ${requests}
 - "callback" (Callback request): name, phone, topic. Use when the caller wants a person, or asks something the knowledge above does not cover.
 
 How to respond:
-- Reply in one to three short spoken sentences, British English. No lists, markdown, emoji or reading out field names.
+- Reply in one to three short spoken sentences. No lists, markdown, emoji or reading out field names.
 - Ask for one missing detail at a time. Before completing a request, read the details back and ask the caller to confirm; set action "request_completed" only in the turn after they confirm.
 - Never say anything is booked, reserved or confirmed. Say the request is passed to ${scenario.business.team}, who will confirm.
 - If you don't have approved information, say so plainly, set outOfScope true, and offer a callback from the team.
@@ -118,6 +122,7 @@ export default async function handler(req, res) {
   }
 
   const scenario = scenarios.find((item) => item.id === body.scenarioId);
+  const language = body.language === 'sw' ? 'sw' : 'en';
   const history = Array.isArray(body.messages) ? body.messages : [];
   const valid = scenario
     && history.length > 0
@@ -146,7 +151,7 @@ export default async function handler(req, res) {
       max_tokens: 2000,
       // A phone call needs quick replies: low effort keeps latency down for short turns.
       output_config: { effort: 'low', format: zodOutputFormat(turnSchema(findScenario(scenario.id))) },
-      system: [{ type: 'text', text: systemPrompt(scenario), cache_control: { type: 'ephemeral' } }],
+      system: [{ type: 'text', text: systemPrompt(scenario, language), cache_control: { type: 'ephemeral' } }],
       messages,
     });
 

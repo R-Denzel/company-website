@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { BedDouble, BriefcaseBusiness, Clock, Info, Keyboard, Mic, MicOff, Phone, PhoneOff, SendHorizontal, Stethoscope, Volume2, VolumeX } from 'lucide-react';
 import { ENGINE_LABELS } from '../../voicebridge/engine/index.js';
 import { ASSISTANT_NAME, scenarios } from '../../voicebridge/scenarios.js';
+import { LANGUAGES, localizeScenario } from '../../voicebridge/language.js';
 import useVoiceSession from '../../voicebridge/useVoiceSession.js';
 import { ActivityFeed, LeadRecord } from './AutomationPanel';
 import { formatDuration } from '../../voicebridge/format.js';
@@ -14,7 +15,7 @@ const STATUS = {
   idle: { label: 'Ready', caption: 'Start a call to talk to the receptionist.' },
   connecting: { label: 'Connecting', caption: 'Connecting the call…' },
   speaking: { label: 'Speaking', caption: `${ASSISTANT_NAME} is speaking. Tap the microphone to interrupt.` },
-  listening: { label: 'Listening', caption: 'Listening. Speak now.' },
+  listening: { label: 'Listening', caption: 'Listening. Take your time, then pause or tap the microphone when you’re done.' },
   thinking: { label: 'Thinking', caption: 'Understanding your request…' },
   waiting: { label: 'Your turn', caption: 'Tap the microphone and speak, or type below.' },
   ended: { label: 'Call ended', caption: 'Call ended.' },
@@ -34,11 +35,13 @@ const dotTone = {
 const VoiceConsole = ({ onDiscuss }) => {
   const session = useVoiceSession();
   const [scenarioId, setScenarioId] = useState(scenarios[0].id);
+  const [language, setLanguage] = useState('en');
   const [draft, setDraft] = useState('');
   const transcriptEnd = useRef(null);
   const input = useRef(null);
   const inputId = useId();
   const scenario = scenarios.find((item) => item.id === scenarioId);
+  const spokenScenario = useMemo(() => localizeScenario(scenario, language), [scenario, language]);
   const { status, isLive, support, mode } = session;
   const info = STATUS[status];
   const canSpeak = support.recognition && support.secure;
@@ -55,6 +58,12 @@ const VoiceConsole = ({ onDiscuss }) => {
     if (isLive) return;
     session.reset();
     setScenarioId(id);
+  };
+
+  const chooseLanguage = (id) => {
+    if (isLive) return;
+    session.reset();
+    setLanguage(id);
   };
 
   const submit = (event) => {
@@ -89,6 +98,28 @@ const VoiceConsole = ({ onDiscuss }) => {
                 <Icon aria-hidden="true" className={`hidden h-4 w-4 shrink-0 min-[400px]:block ${isActive ? 'text-brand-deep' : ''}`} />
                 <span className="truncate sm:hidden">{item.label.split(' ')[0]}</span>
                 <span className="hidden truncate sm:inline">{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div role="radiogroup" aria-label="Conversation language" className="grid grid-cols-2 gap-1 rounded-xl bg-mist p-1 lg:w-56">
+          {LANGUAGES.map((item) => {
+            const isActive = item.id === language;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="radio"
+                aria-checked={isActive}
+                lang={item.id}
+                disabled={isLive && !isActive}
+                onClick={() => chooseLanguage(item.id)}
+                title={isLive && !isActive ? 'End the call to switch language' : undefined}
+                className={`min-h-11 rounded-lg px-3 text-sm font-medium transition-colors duration-300 ease-soft disabled:cursor-not-allowed disabled:opacity-45 ${
+                  isActive ? 'bg-paper text-ink shadow-sm' : 'text-muted hover:text-ink'
+                }`}
+              >
+                {item.label}
               </button>
             );
           })}
@@ -149,7 +180,7 @@ const VoiceConsole = ({ onDiscuss }) => {
                   <div className="mt-8 flex flex-wrap justify-center gap-3">
                     <button
                       type="button"
-                      onClick={() => session.start(scenario, canSpeak ? 'voice' : 'text')}
+                      onClick={() => session.start(scenario, canSpeak ? 'voice' : 'text', language)}
                       className="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-gradient-to-r from-brand to-brand-light px-6 text-base font-medium text-ink transition-colors duration-300 hover:from-brand-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
                     >
                       {canSpeak ? <Phone aria-hidden="true" className="h-5 w-5" /> : <Keyboard aria-hidden="true" className="h-5 w-5" />}
@@ -158,7 +189,7 @@ const VoiceConsole = ({ onDiscuss }) => {
                     {canSpeak && (
                       <button
                         type="button"
-                        onClick={() => session.start(scenario, 'text')}
+                        onClick={() => session.start(scenario, 'text', language)}
                         className="inline-flex min-h-12 items-center gap-2 rounded-full border border-paper/30 px-5 text-sm font-medium text-paper transition-colors duration-300 hover:border-paper"
                       >
                         <Keyboard aria-hidden="true" className="h-4 w-4" />
@@ -168,8 +199,9 @@ const VoiceConsole = ({ onDiscuss }) => {
                   </div>
                   <p className="mt-4 max-w-md text-xs leading-5 text-muted-invert">
                     {canSpeak
-                      ? 'Your browser will ask to use the microphone. Speech is turned into text by your browser’s speech service.'
+                      ? 'Your browser will ask to use the microphone. Speech is turned into text by your browser’s speech service. Speak naturally: pauses to think or breathe are fine.'
                       : 'Voice input isn’t available in this browser, so you’ll type. Chrome, Edge and Safari support speaking.'}
+                    {language === 'sw' && support.synthesis && !session.voices.sw && ' This browser has no Kiswahili voice, so replies will appear as text; Microsoft Edge includes one.'}
                   </p>
                 </div>
               ) : (
@@ -181,7 +213,7 @@ const VoiceConsole = ({ onDiscuss }) => {
                     </p>
                   )}
 
-                  <div role="log" aria-label="Conversation transcript" aria-live="polite" className="mt-4 max-h-[17rem] min-h-[9rem] flex-1 space-y-3 overflow-y-auto pr-1 [scrollbar-color:#2A2266_transparent] [scrollbar-width:thin]">
+                  <div role="log" lang={language} aria-label="Conversation transcript" aria-live="polite" className="mt-4 max-h-[17rem] min-h-[9rem] flex-1 space-y-3 overflow-y-auto pr-1 [scrollbar-color:#2A2266_transparent] [scrollbar-width:thin]">
                     {session.transcript.map((message) => (
                       <div key={message.id} className={`rise-in flex ${message.role === 'caller' ? 'justify-end' : 'justify-start'}`}>
                         <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-[0.95rem] leading-6 ${
@@ -201,7 +233,7 @@ const VoiceConsole = ({ onDiscuss }) => {
                   </div>
 
                   <div className="mt-4 flex flex-wrap gap-2" aria-label="Try asking">
-                    {scenario.tryAsking.map((question) => (
+                    {spokenScenario.tryAsking.map((question) => (
                       <button
                         key={question}
                         type="button"
@@ -221,7 +253,7 @@ const VoiceConsole = ({ onDiscuss }) => {
                         onClick={session.toggleListening}
                         disabled={status === 'thinking' || status === 'connecting'}
                         aria-pressed={status === 'listening'}
-                        aria-label={status === 'listening' ? 'Stop listening' : 'Speak'}
+                        aria-label={status === 'listening' ? 'I’m done speaking' : status === 'speaking' ? 'Interrupt and speak' : 'Speak'}
                         className={`relative grid h-14 w-14 shrink-0 place-items-center rounded-full transition-colors duration-300 disabled:opacity-40 ${
                           status === 'listening' ? 'bg-brand-light text-ink' : 'border border-paper/30 text-paper hover:border-paper'
                         }`}

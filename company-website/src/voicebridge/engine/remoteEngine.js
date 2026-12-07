@@ -5,6 +5,7 @@
 // turn is answered by the local engine instead, with the same ledger, and the feed says so.
 import { callbackFlow, urgentCallbackFlow } from '../scenarios.js';
 import { mentions, normalise } from '../parse.js';
+import { phrasesFor } from '../language.js';
 import { addEvent, createLedger, newTurn } from './ledger.js';
 import { createLocalEngine } from './localEngine.js';
 
@@ -25,7 +26,7 @@ export const detectRemoteEngine = async () => {
 export const createRemoteEngine = (scenario) => {
   const ledger = createLedger(scenario);
   const fallback = createLocalEngine(scenario, { ledger });
-  const flows = { ...scenario.flows, callback: callbackFlow, urgentCallback: urgentCallbackFlow };
+  const flows = { ...scenario.flows, ...(scenario.sharedFlows || { callback: callbackFlow, urgentCallback: urgentCallbackFlow }) };
   const history = [];
   let ended = false;
 
@@ -72,7 +73,7 @@ export const createRemoteEngine = (scenario) => {
     },
 
     async respond(text) {
-      if (ended) return { reply: 'This call has ended. Start a new demonstration to talk again.', events: [], end: true, lead: ledger.snapshot() };
+      if (ended) return { reply: phrasesFor(scenario.language).ended, events: [], end: true, lead: ledger.snapshot() };
       history.push({ role: 'caller', text: text.slice(0, 600) });
       const turn = newTurn();
       addEvent(turn, 'received', 'Caller message received', `“${text.trim()}”`);
@@ -82,7 +83,7 @@ export const createRemoteEngine = (scenario) => {
         const response = await fetch(ENDPOINT, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ scenarioId: scenario.id, messages: history.slice(-40), known }),
+          body: JSON.stringify({ scenarioId: scenario.id, language: scenario.language || 'en', messages: history.slice(-40), known }),
         });
         if (!response.ok) throw new Error(`Server replied ${response.status}`);
         const { turn: result } = await response.json();

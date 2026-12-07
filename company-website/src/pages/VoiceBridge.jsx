@@ -34,6 +34,7 @@ const honesty = [
       'Speaking to the assistant through your microphone, in Chrome, Edge and Safari',
       'Spoken replies through your browser’s voice',
       'Typing instead of speaking, in any browser',
+      'Conversations in English or Kiswahili, with natural pauses to think or breathe',
       'Questions, follow-ups and context across the conversation',
       'Urgent-concern routing and requests for a person',
       'A live lead record and an end-of-call summary',

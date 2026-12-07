@@ -2,57 +2,46 @@
 // It understands a caller with keyword intents and slot filling over each business's
 // approved knowledge, keeps context between turns, refuses to guess, and hands over to
 // staff when it should. No network calls and no AI service: it is predictable on purpose.
-import { callbackFlow, commonKnowledge, inSentence, urgentCallbackFlow } from '../scenarios.js';
+import { callbackFlow, commonKnowledge, urgentCallbackFlow } from '../scenarios.js';
+import { phrasesFor } from '../language.js';
 import { mentions, normalise, readChoice, readDate, readEmail, readName, readNumber, readPhone, readText, readTime, readYesNo, wantsToSkip } from '../parse.js';
 import { addEvent, createLedger, newTurn } from './ledger.js';
 
-const QUESTION_START = /^(what|what's|whats|when|where|how|who|which|why|do|does|is|are|can|could|will|would|should|have|has|tell me|i want to know|i'd like to know)\b/;
-const GREETINGS = ['hello', 'hi', 'hey', 'good morning', 'good afternoon', 'good evening', 'greetings', 'jambo', 'habari'];
-const THANKS = ['thank you', 'thanks', 'thank u', 'asante', 'cheers', 'appreciate it', 'great', 'perfect', 'wonderful'];
-const GOODBYE = ['bye', 'goodbye', 'good bye', 'that is all', "that's all", 'thats all', 'nothing else', "that's everything", 'that is everything', "that's it", 'that will be all', 'end the call', 'hang up', 'no more questions'];
-const HUMAN = ['human', 'real person', 'a person', 'speak to someone', 'talk to someone', 'speak with someone', 'speak to a person', 'talk to a person', 'member of staff', 'staff member', 'manager', 'operator', 'call me back', 'callback', 'call back', 'transfer me', 'receptionist please'];
-
-const OFFERS = {
-  booking: 'Would you like me to request an appointment for you?',
-  reservation: 'Would you like me to take your dates and pass them to reservations?',
-  consultation: 'Would you like me to arrange a free consultation?',
-  callback: 'Would you like a member of the team to call you back?',
-};
-
-const RETRY = {
-  name: 'Sorry, I didn’t catch the name. Could you say it again?',
-  phone: 'I didn’t get a full phone number. Could you say it again, digit by digit?',
-  email: 'I couldn’t make out the email address. Could you spell it, or say skip?',
-  date: 'Which day did you mean? For example tomorrow, Friday, or the 12th of December.',
-  checkOut: 'When will you be checking out? A date or a number of nights is fine.',
-  guests: 'How many people will be staying?',
-  time: 'Morning, afternoon or a particular time?',
-};
+// English and Kiswahili: callers mix both, so both are understood whatever language is chosen.
+const QUESTION_START = /^(what|what's|whats|when|where|how|who|which|why|do|does|is|are|can|could|will|would|should|have|has|tell me|i want to know|i'd like to know|je|mna|mnatoa|mnafanya|mnakubali|mnaweza|naweza|ninaweza|unaweza|kuna|nini|lini|wapi|vipi)\b/;
+const SW_QUESTION_WORD = /\b(gani|ngapi|wapi|lini|vipi|nini)\b/;
+const GREETINGS = ['hello', 'hi', 'hey', 'good morning', 'good afternoon', 'good evening', 'greetings', 'jambo', 'hujambo', 'habari', 'habari yako', 'mambo', 'salama', 'shikamoo', 'sasa'];
+const THANKS = ['thank you', 'thanks', 'thank u', 'asante', 'asante sana', 'nashukuru', 'shukran', 'cheers', 'appreciate it', 'great', 'perfect', 'wonderful'];
+const GOODBYE = ['bye', 'goodbye', 'good bye', 'that is all', "that's all", 'thats all', 'nothing else', "that's everything", 'that is everything', "that's it", 'that will be all', 'end the call', 'hang up', 'no more questions', 'kwaheri', 'kwa heri', 'ni hayo tu', 'hayo tu', 'ni hayo', 'hakuna kingine', 'sina swali lingine', 'tutaonana'];
+const HUMAN = ['human', 'real person', 'a person', 'speak to someone', 'talk to someone', 'speak with someone', 'speak to a person', 'talk to a person', 'member of staff', 'staff member', 'manager', 'operator', 'call me back', 'callback', 'call back', 'transfer me', 'receptionist please', 'mtu halisi', 'binadamu', 'niongee na mtu', 'nizungumze na mtu', 'kuongea na mtu', 'mfanyakazi', 'meneja', 'nipigie', 'mnipigie', 'nipigiwe simu'];
 
 // Words a caller uses to say which detail to correct.
 const DETAIL_WORDS = {
-  name: ['name', 'spelling', 'spelt', 'spelled'],
-  phone: ['phone', 'number', 'mobile', 'telephone'],
-  email: ['email', 'e-mail', 'address'],
-  preferredDate: ['date', 'day'],
-  preferredTime: ['time', 'morning', 'afternoon', 'evening'],
-  checkIn: ['check in', 'check-in', 'arrival', 'arrive', 'arriving'],
-  checkOut: ['check out', 'check-out', 'leave', 'leaving', 'departure', 'nights'],
-  guests: ['guests', 'people', 'persons', 'adults'],
-  roomType: ['room'],
-  service: ['service'],
-  company: ['business', 'company'],
-  visitType: ['visit', 'type', 'reason'],
-  topic: ['reason', 'about', 'topic'],
+  name: ['name', 'spelling', 'spelt', 'spelled', 'jina'],
+  phone: ['phone', 'number', 'mobile', 'telephone', 'simu', 'namba', 'nambari'],
+  email: ['email', 'e-mail', 'address', 'barua pepe'],
+  preferredDate: ['date', 'day', 'tarehe', 'siku'],
+  preferredTime: ['time', 'morning', 'afternoon', 'evening', 'muda', 'asubuhi', 'mchana', 'jioni'],
+  checkIn: ['check in', 'check-in', 'arrival', 'arrive', 'arriving', 'kuingia', 'kufika'],
+  checkOut: ['check out', 'check-out', 'leave', 'leaving', 'departure', 'nights', 'kuondoka', 'usiku'],
+  guests: ['guests', 'people', 'persons', 'adults', 'wageni', 'watu'],
+  roomType: ['room', 'chumba'],
+  service: ['service', 'huduma'],
+  company: ['business', 'company', 'biashara', 'kampuni'],
+  visitType: ['visit', 'type', 'reason', 'ziara', 'aina'],
+  topic: ['reason', 'about', 'topic', 'sababu', 'kuhusu'],
 };
 
-const NIGHT_WORDS = { one: 1, a: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, week: 7, fortnight: 14 };
+const NIGHT_WORDS = { one: 1, a: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, week: 7, fortnight: 14, mmoja: 1, miwili: 2, mitatu: 3, minne: 4, mitano: 5, sita: 6, saba: 7, minane: 8, tisa: 9, kumi: 10 };
+const SW_COUNTS = { mmoja: 1, wawili: 2, watatu: 3, wanne: 4, watano: 5, sita: 6, saba: 7, wanane: 8, tisa: 9, kumi: 10 };
 
 const readNights = (text) => {
   const clean = normalise(text);
   if (mentions(clean, ['a week', 'one week'])) return 7;
-  if (mentions(clean, ['two weeks', 'a fortnight', 'fortnight'])) return 14;
-  const match = clean.match(/\b(\d{1,2}|one|a|two|three|four|five|six|seven|eight|nine|ten)\s+nights?\b/);
+  if (mentions(clean, ['two weeks', 'a fortnight', 'fortnight', 'wiki mbili'])) return 14;
+  if (mentions(clean, ['wiki moja', 'wiki nzima'])) return 7;
+  const match = clean.match(/\b(\d{1,2}|one|a|two|three|four|five|six|seven|eight|nine|ten)\s+nights?\b/)
+    || clean.match(/\b(?:usiku|siku)\s+(\d{1,2}|mmoja|miwili|mitatu|minne|mitano|sita|saba|minane|tisa|kumi)\b/);
   if (!match) return null;
   return Number(match[1]) || NIGHT_WORDS[match[1]] || null;
 };
@@ -62,8 +51,10 @@ const readGuests = (text) => {
   const clean = normalise(text);
   const match = clean.match(/\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)\s+(people|persons|guests|adults|of us|pax)\b/);
   if (match) return readNumber(match[1]);
-  if (mentions(clean, ['just me', 'only me', 'myself', 'travelling alone', 'traveling alone'])) return 1;
-  if (mentions(clean, ['me and my wife', 'me and my husband', 'me and my partner', 'my wife and i', 'my husband and i', 'the two of us', 'a couple'])) return 2;
+  const swahili = clean.match(/\b(?:watu|wageni)\s+(\d{1,2}|mmoja|wawili|watatu|wanne|watano|sita|saba|wanane|tisa|kumi)\b/);
+  if (swahili) return Number(swahili[1]) || SW_COUNTS[swahili[1]];
+  if (mentions(clean, ['just me', 'only me', 'myself', 'travelling alone', 'traveling alone', 'peke yangu', 'mimi tu'])) return 1;
+  if (mentions(clean, ['me and my wife', 'me and my husband', 'me and my partner', 'my wife and i', 'my husband and i', 'the two of us', 'a couple', 'mimi na mke wangu', 'mimi na mume wangu', 'mimi na mwenzangu', 'sisi wawili'])) return 2;
   return null;
 };
 
@@ -71,7 +62,7 @@ const readGuests = (text) => {
 const readAllDates = (text, reference) => {
   const found = [];
   let anchor = reference;
-  normalise(text).split(/\b(?:to|until|till|through|and|then)\b|\s-\s/).forEach((piece) => {
+  normalise(text).split(/\b(?:to|until|till|through|and|then|hadi|mpaka|na|kisha|halafu)\b|\s-\s/).forEach((piece) => {
     const date = readDate(piece, anchor);
     if (date && !found.some((item) => item.iso === date.iso)) {
       found.push(date);
@@ -85,11 +76,15 @@ const sentence = (text) => text.replace(/\s+/g, ' ').trim();
 
 export const createLocalEngine = (scenario, { now = () => new Date(), ledger: sharedLedger } = {}) => {
   const ledger = sharedLedger || createLedger(scenario);
-  const flows = { ...scenario.flows, callback: callbackFlow, urgentCallback: urgentCallbackFlow };
+  const P = phrasesFor(scenario.language);
+  const OFFERS = P.offers;
+  const RETRY = P.retry;
+  const flows = { ...scenario.flows, ...(scenario.sharedFlows || { callback: callbackFlow, urgentCallback: urgentCallbackFlow }) };
   const knowledge = [
     ...scenario.knowledge,
-    ...commonKnowledge.map((item) => ({ ...item, answer: typeof item.answer === 'function' ? item.answer(scenario) : item.answer })),
+    ...(scenario.commonKnowledge || commonKnowledge).map((item) => ({ ...item, answer: typeof item.answer === 'function' ? item.answer(scenario) : item.answer })),
   ];
+  const spokenLabel = (item) => item.spokenLabel || item.label;
 
   const s = {
     flowId: null,
@@ -117,17 +112,17 @@ export const createLocalEngine = (scenario, { now = () => new Date(), ledger: sh
       case 'time': return readTime(text);
       case 'choice': return readChoice(text, slot.options);
       case 'choiceOrText': return readChoice(text, slot.options) || (normalise(text).split(' ').length <= 8 ? readText(text) : null);
-      case 'text': return readText(text.replace(/^\s*(it's |it is )?(about|regarding|concerning)\s+/i, ''));
+      case 'text': return readText(text.replace(/^\s*(it's |it is |ni )?(about|regarding|concerning|kuhusu)\s+/i, ''));
       case 'guests': {
         const count = readGuests(text) || readNumber(text);
         if (!count) return null;
-        if (count > 12) return { error: 'For groups larger than 12, our events team handles the booking. How many will be in your group, or shall I note it as a group booking for 12?' };
-        return `${count} ${count === 1 ? 'guest' : 'guests'}`;
+        if (count > 12) return { error: P.groupTooBig };
+        return P.guests(count);
       }
       case 'date': {
         const date = readDate(text, today());
         if (!date) return null;
-        if (scenario.closedDays?.includes(date.weekday)) return { error: `${scenario.closedDayMessage} Which other day would work for you?` };
+        if (scenario.closedDays?.includes(date.weekday)) return { error: P.otherDay(scenario.closedDayMessage) };
         return { value: date.label, iso: date.iso };
       }
       case 'checkOut': {
@@ -141,7 +136,7 @@ export const createLocalEngine = (scenario, { now = () => new Date(), ledger: sh
         }
         const date = readDate(text, checkIn);
         if (!date) return null;
-        if (date.iso <= s.dates.checkIn) return { error: `Check-out needs to be after your check-in on ${values.checkIn}. When will you be leaving?` };
+        if (date.iso <= s.dates.checkIn) return { error: P.checkOutBefore(values.checkIn) };
         return { value: date.label, iso: date.iso };
       }
       default: return null;
@@ -204,8 +199,8 @@ export const createLocalEngine = (scenario, { now = () => new Date(), ledger: sh
     s.misses = 0;
     if (slot) {
       s.pending = slot.key;
-      const ask = resuming || plain ? slot.ask.replace(/^(Of course|Lovely|Happy to arrange that)\.\s*/, '') : slot.ask;
-      turn.say.push(resuming ? `Now, back to your ${current.label}. ${ask}` : ask);
+      const ask = resuming || plain ? slot.ask.replace(P.openers, '') : slot.ask;
+      turn.say.push(resuming ? P.backTo(spokenLabel(current), ask) : ask);
       return;
     }
     s.pending = null;
@@ -233,8 +228,8 @@ export const createLocalEngine = (scenario, { now = () => new Date(), ledger: sh
     // Acknowledge details the caller gave up front, so they know they were heard.
     const noted = next.slots
       .filter((slot) => !before.has(slot.key) && values[slot.key] !== undefined && !['name', 'phone', 'email'].includes(slot.key))
-      .map((slot) => (slot.type === 'date' ? values[slot.key] : inSentence(values[slot.key])));
-    if (noted.length) turn.say.push(`Certainly. I’ve noted ${noted.join(', ')}.`);
+      .map((slot) => P.notedValue(values[slot.key], slot.type));
+    if (noted.length) turn.say.push(P.noted(noted));
     turn.say.push(...notes);
     askNext(turn, { plain: notes.length > 0 || noted.length > 0 });
   };
@@ -243,7 +238,7 @@ export const createLocalEngine = (scenario, { now = () => new Date(), ledger: sh
     const current = flow();
     ledger.completeFlow(turn, current, s.flowId);
     turn.say.push(current.done(values, scenario));
-    turn.say.push('Is there anything else I can help you with?');
+    turn.say.push(P.anythingElse);
     s.flowId = null;
     s.pending = null;
     s.confirming = false;
@@ -251,7 +246,7 @@ export const createLocalEngine = (scenario, { now = () => new Date(), ledger: sh
   };
 
   const closeCall = (turn) => {
-    turn.say.push(`Thank you for calling ${scenario.business.name}. Have a lovely day. Goodbye.`);
+    turn.say.push(P.goodbye(scenario.business.name));
     ledger.close(turn);
     turn.end = true;
     s.ended = true;
@@ -279,7 +274,7 @@ export const createLocalEngine = (scenario, { now = () => new Date(), ledger: sh
       turn.say.push(OFFERS[offerId]);
       s.offer = { type: 'flow', id: offerId === 'callback' ? 'callback' : offerId };
     } else if (withOffer && !s.flowId) {
-      turn.say.push('Is there anything else I can help with?');
+      turn.say.push(P.anythingElseShort);
       s.offer = { type: 'anythingElse' };
     }
   };
@@ -294,11 +289,11 @@ export const createLocalEngine = (scenario, { now = () => new Date(), ledger: sh
     addEvent(turn, 'received', 'Caller message received', `“${sentence(text)}”`);
 
     if (s.ended) {
-      turn.say.push('This call has ended. Start a new demonstration to talk again.');
+      turn.say.push(P.ended);
       return turn;
     }
     if (!clean) {
-      turn.say.push('Sorry, I didn’t catch that. Could you say it again?');
+      turn.say.push(P.notCaught);
       return turn;
     }
 
@@ -322,21 +317,21 @@ export const createLocalEngine = (scenario, { now = () => new Date(), ledger: sh
     // 2. Leaving, or asking for a person, works at any point.
     if (mentions(clean, GOODBYE) && !(s.pending && ['name', 'text'].includes(slotFor(s.pending)?.type) && clean.split(' ').length > 3)) {
       if (s.flowId && !s.confirming && values.phone === undefined) {
-        turn.say.push(`Before you go, I haven’t finished your ${flow().label}, so the team won’t be able to follow it up.`);
+        turn.say.push(P.unfinished(spokenLabel(flow())));
       }
       closeCall(turn);
       return turn;
     }
     if (mentions(clean, HUMAN) && !['callback', 'urgentCallback'].includes(s.flowId) && !(s.flowId && mentions(clean, ['consultant']))) {
       addEvent(turn, 'handover', 'Caller asked for a person', 'Collecting details for a staff callback');
-      turn.say.push(`I’ll arrange for ${scenario.business.team} to call you back.`);
+      turn.say.push(P.handover(scenario.business.team));
       s.confirming = false;
       startFlow(turn, 'callback');
-      turn.say.splice(1, 1, turn.say[1].replace(/^Of course\.\s*/, ''));
+      turn.say.splice(1, 1, turn.say[1].replace(P.openers, ''));
       return turn;
     }
 
-    const isQuestion = QUESTION_START.test(clean) || text.trim().endsWith('?');
+    const isQuestion = QUESTION_START.test(clean) || SW_QUESTION_WORD.test(clean) || text.trim().endsWith('?');
 
     // 3. Confirming a request that is ready to go.
     if (s.confirming) {
@@ -361,7 +356,7 @@ export const createLocalEngine = (scenario, { now = () => new Date(), ledger: sh
           return turn;
         }
         s.correcting = true;
-        turn.say.push('No problem. Which detail should I change?');
+        turn.say.push(P.whichDetail);
         return turn;
       }
       const items = matchKnowledge(clean);
@@ -370,7 +365,7 @@ export const createLocalEngine = (scenario, { now = () => new Date(), ledger: sh
         turn.say.push(flow().confirm(values, scenario));
         return turn;
       }
-      turn.say.push(`Sorry, I just need a yes or no. ${flow().confirm(values, scenario)}`);
+      turn.say.push(P.yesOrNo(flow().confirm(values, scenario)));
       return turn;
     }
 
@@ -394,7 +389,7 @@ export const createLocalEngine = (scenario, { now = () => new Date(), ledger: sh
         return turn;
       }
       s.correcting = true;
-      turn.say.push(`Which part should I change? For example the ${flow().slots.slice(0, 3).map((item) => ledger.labelFor(item.key).toLowerCase()).join(', the ')}.`);
+      turn.say.push(P.whichPart(flow().slots.slice(0, 3).map((item) => item.key), ledger.labelFor));
       return turn;
     }
 
@@ -429,13 +424,13 @@ export const createLocalEngine = (scenario, { now = () => new Date(), ledger: sh
       s.misses += 1;
       if (s.misses >= 3) {
         addEvent(turn, 'handover', 'Assistant could not capture a detail', `${ledger.labelFor(slot.key)} unclear after three attempts`);
-        turn.say.push('I’m having trouble catching that, and I don’t want to get it wrong. Would you like a member of the team to call you back instead?');
+        turn.say.push(P.struggling);
         s.pending = null;
         s.offer = { type: 'flow', id: 'callback' };
         return turn;
       }
-      const options = slot.options ? `Sorry, which would you like: ${slot.options.map((option) => option.label.toLowerCase()).join(', ')}?` : null;
-      turn.say.push(RETRY[slot.type] || options || `Sorry, could you say that another way? ${slot.ask}`);
+      const options = slot.options ? P.whichOption(slot.options.map((option) => option.label)) : null;
+      turn.say.push(RETRY[slot.type] || options || P.anotherWay(slot.ask));
       return turn;
     }
 
@@ -452,13 +447,13 @@ export const createLocalEngine = (scenario, { now = () => new Date(), ledger: sh
         if (offer.type === 'anythingElse') {
           closeCall(turn);
         } else {
-          turn.say.push('No problem. Is there anything else I can help with?');
+          turn.say.push(P.noProblem);
           s.offer = { type: 'anythingElse' };
         }
         return turn;
       }
       if (reply === 'yes' && offer.type === 'anythingElse' && clean.split(' ').length <= 2) {
-        turn.say.push('Of course. What else can I help you with?');
+        turn.say.push(P.whatElse);
         return turn;
       }
     }
@@ -478,18 +473,18 @@ export const createLocalEngine = (scenario, { now = () => new Date(), ledger: sh
     }
 
     if (mentions(clean, GREETINGS) && clean.split(' ').length <= 4) {
-      turn.say.push(`Hello! You’re through to ${scenario.business.name}. How can I help you today?`);
+      turn.say.push(P.hello(scenario.business.name));
       return turn;
     }
     if (mentions(clean, THANKS) && clean.split(' ').length <= 5) {
-      turn.say.push('You’re welcome. Is there anything else I can help with?');
+      turn.say.push(P.welcome);
       s.offer = { type: 'anythingElse' };
       return turn;
     }
 
     // 8. Not something the assistant knows. Say so, and offer a person.
     ledger.noteUnknown(turn, sentence(text));
-    turn.say.push(`I’m sorry, I don’t have approved information about that, and I’d rather not guess. ${OFFERS.callback}`);
+    turn.say.push(P.unknown(OFFERS.callback));
     s.offer = { type: 'flow', id: 'callback' };
     return turn;
   };
