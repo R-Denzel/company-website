@@ -8,6 +8,7 @@ import usePageMotion from '../hooks/usePageMotion';
 import useSeo from '../hooks/useSeo';
 import { caseStudyStandard, concepts, publishedCaseStudies } from '../content/caseStudies';
 import StatusBadge from '../components/StatusBadge';
+import VoiceBridgeCard from '../components/voicebridge/VoiceBridgeCard';
 import { productCards, sampleCards } from '../data/portfolio';
 
 const formatMilestoneDate = (isoDate) =>
@@ -24,12 +25,13 @@ const Work = () => {
         Research-based case studies, our own products, demonstrations and early concepts, each clearly labelled for what it is.
       </PageIntro>
 
-      <nav aria-label="Work sections" className="shell grid gap-px overflow-hidden border-b border-line bg-line sm:grid-cols-2">
+      <nav aria-label="Work sections" className="shell grid divide-y divide-line border-b border-line md:grid-cols-3 md:divide-x md:divide-y-0">
         {[
           ['#case-studies', 'Case studies', 'Research-backed explorations of business challenges and how we would solve them.'],
           ['#projects', 'Projects and solutions', 'Products, websites and applications you can open and try today.'],
+          ['#voicebridge', 'AI demonstration', 'VoiceBridge AI, a receptionist you can talk to in your browser.'],
         ].map(([href, title, text]) => (
-          <a key={href} href={href} className="group bg-paper py-8 sm:px-8 sm:first:pl-0">
+          <a key={href} href={href} className="group py-8 md:px-8 md:first:pl-0 md:last:pr-0">
             <span className="flex items-center gap-2 text-subheading transition-colors duration-300 group-hover:text-brand-deep">
               {title}
               <ArrowDown aria-hidden="true" className="h-5 w-5 transition-transform duration-300 ease-soft group-hover:translate-y-0.5" />
@@ -100,6 +102,18 @@ const Work = () => {
           </p>
         </div>
         <ProjectGrid items={sampleCards} />
+      </section>
+
+      <section id="voicebridge" className="shell scroll-mt-24 border-t border-line section" aria-labelledby="voicebridge-heading">
+        <div className="split mb-10">
+          <h2 id="voicebridge-heading" data-split className="text-heading">AI demonstration</h2>
+          <p data-fade className="max-w-xl text-muted">
+            A working example of what we build in AI and business automation. Talk to it in your browser; the businesses in it are fictional.
+          </p>
+        </div>
+        <div data-fade>
+          <VoiceBridgeCard />
+        </div>
       </section>
 
       <section className="shell border-t border-line section" aria-labelledby="concept-heading">

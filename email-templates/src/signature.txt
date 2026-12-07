@@ -1,0 +1,6 @@
+{{senderName}}
+{{senderTitle}}
+FutureTech Africa | Technology • Innovation • Business Solutions
+Web:   {{websiteUrl}}
+Email: {{email}}
+{{phoneText}}{{addressText}}

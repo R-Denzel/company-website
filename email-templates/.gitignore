@@ -1,0 +1,3 @@
+config.json
+# Keep the built emails in the repo so they can be used without running the build.
+!dist/

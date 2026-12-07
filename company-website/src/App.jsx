@@ -16,6 +16,7 @@ import Products from './pages/Products';
 import Solution from './pages/Solution';
 import Solutions from './pages/Solutions';
 import Team from './pages/Team';
+import VoiceBridge from './pages/VoiceBridge';
 import Work from './pages/Work';
 import { sampleFor, samples } from './samples/registry';
 
@@ -82,6 +83,7 @@ function App() {
                   <Route path="/products/:id" element={<Product />} />
                   <Route path="/work" element={<Work />} />
                   <Route path="/work/case-studies/:id" element={<CaseStudy />} />
+                  <Route path="/work/voicebridge" element={<VoiceBridge />} />
                   <Route path="/pricing" element={<Pricing />} />
                   <Route path="/uganda" element={<Market key="ug" code="ug" />} />
                   <Route path="/kenya" element={<Market key="ke" code="ke" />} />

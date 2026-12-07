@@ -1,0 +1,30 @@
+PROJECT UPDATE & ACTION REQUIRED
+[Project Name]
+------------------------------------------------------------
+
+Dear [Recipient Name],
+
+I hope you are well.
+
+I am writing to follow up on the outstanding matters on [Project Name]. To keep the project on track, we need an update from your team on where things stand.
+
+To help keep the project moving forward, please share:
+
+  1. The current status of outstanding deliverables
+  2. A revised timeline with realistic milestones
+  3. Any risks, dependencies or blockers
+  4. Next steps and responsible contacts
+
+Kindly share your update by [Response Date].
+
+Thank you for your attention and continued collaboration.
+
+Kind regards,
+
+--
+@signature
+------------------------------------------------------------
+FUTURETECH AFRICA
+Technology • Innovation • Business Solutions
+{{websiteUrl}} | {{email}}
+{{phoneText}}{{addressText}}

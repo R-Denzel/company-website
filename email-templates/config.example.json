@@ -1,0 +1,13 @@
+{
+  "senderName": "[Your Name]",
+  "senderTitle": "[Your Job Title]",
+  "email": "futuretechafrica1.0@gmail.com",
+  "phones": [
+    { "label": "WhatsApp Uganda", "number": "+256 774 861 658" },
+    { "label": "WhatsApp Kenya", "number": "+254 797 332 824" }
+  ],
+  "address": "",
+  "websiteUrl": "https://futuretechafrica.vercel.app",
+  "websiteLabel": "futuretechafrica.vercel.app",
+  "logoUrl": "https://futuretechafrica.vercel.app/apple-touch-icon.png"
+}
