@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react';
 import Header from './components/Header';
 import Footer from './components/Footer';
+import Danielle from './components/Danielle';
 import PageTransition from './components/PageTransition';
 import Home from './pages/Home';
 import About from './pages/About';
@@ -101,6 +102,7 @@ function App() {
             </>
           ))}
         </PageTransition>
+        <Danielle />
       </div>
       <Analytics />
     </Router>

@@ -162,7 +162,7 @@ const Pricing = () => {
         ))}
       </section>
 
-      <section aria-labelledby="addons-title" className="shell border-t border-line section">
+      <section id="addons" aria-labelledby="addons-title" className="shell scroll-mt-24 border-t border-line section">
         <div className="split">
           <h2 id="addons-title" data-split className="max-w-xl text-heading">Add what you need.</h2>
           <p data-fade className="max-w-xl text-muted">Add-on estimates. Complex integrations are assessed individually. Ticked items travel with your enquiry.</p>

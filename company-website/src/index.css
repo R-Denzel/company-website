@@ -264,3 +264,34 @@
     transition: none !important;
   }
 }
+
+/* Where Danielle's "show me" lands. */
+.dn-spotlight { animation: dn-spotlight 2.6s ease-out; border-radius: 12px; }
+@keyframes dn-spotlight { 0%, 60% { box-shadow: 0 0 0 6px rgba(55, 153, 249, 0.55); } 100% { box-shadow: 0 0 0 6px rgba(55, 153, 249, 0); } }
+
+/* Danielle's face: expressions follow the data-mood attribute. */
+.danielle * { transform-box: fill-box; transform-origin: center; }
+.dn-grin, .dn-talk { display: none; }
+.dn-head { transform-origin: 50% 90% !important; animation: dn-breathe 4.5s ease-in-out infinite; }
+.dn-eyes { animation: dn-blink 4.2s infinite; }
+.dn-pupils, .dn-brows { transition: transform 0.3s ease; }
+.danielle[data-mood='talking'] .dn-smile { display: none; }
+.danielle[data-mood='talking'] .dn-talk { display: block; animation: dn-talk 0.42s ease-in-out infinite; }
+.danielle[data-mood='talking'] .dn-head { animation: dn-nod 1.4s ease-in-out infinite; }
+.danielle[data-mood='happy'] .dn-smile { display: none; }
+.danielle[data-mood='happy'] .dn-grin { display: block; }
+.danielle[data-mood='happy'] .dn-head { animation: dn-wiggle 0.7s ease-in-out 2; }
+.danielle[data-mood='thinking'] .dn-pupils { transform: translate(1.8px, -1.8px); }
+.danielle[data-mood='thinking'] .dn-brows { transform: translateY(-2px); }
+.danielle[data-mood='listening'] .dn-brows { transform: translateY(-1.5px); }
+.danielle[data-mood='listening'] .dn-head { transform: rotate(4deg); animation: none; }
+.danielle[data-mood='listening'] .dn-mic { animation: dn-pulse 0.9s ease-in-out infinite; }
+@keyframes dn-breathe { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(1.2px) rotate(-1.2deg); } }
+@keyframes dn-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.08); } }
+@keyframes dn-talk { 0%, 100% { transform: scale(1, 0.3); } 40% { transform: scale(0.9, 1); } 70% { transform: scale(1.1, 0.6); } }
+@keyframes dn-nod { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(1.8deg) translateY(0.8px); } 70% { transform: rotate(-1.4deg); } }
+@keyframes dn-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+@keyframes dn-pulse { 50% { transform: scale(1.7); } }
+@media (prefers-reduced-motion: reduce) {
+  .danielle * { animation: none !important; transition: none !important; }
+}
