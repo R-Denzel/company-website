@@ -77,6 +77,7 @@ const priceNote = PRICING_APPROVED ? 'These are indicative; a written quotation 
 
 const pricingAnswer = (offering, market) => ({
   topic: offering.id,
+  priced: { kind: 'price', id: offering.id },
   text: `Prices for ${offering.name} in ${markets[market].name}:\n${priceLines(offering.packages, market)}\n${priceNote}`,
   links: [{ label: 'See all prices', to: '/pricing' }, { label: 'Ask for a quote', to: '/contact', enquiry: { market, service: offering.name } }],
   suggestions: ['What are the payment terms?', 'How do I contact you?'],
@@ -159,7 +160,7 @@ const topics = [
   },
   {
     id: 'identity',
-    keywords: ['who are you', 'your name', 'are you human', 'are you real', 'are you a robot', 'are you ai', 'danielle'],
+    keywords: ['who are you', 'about you', 'about yourself', 'kuhusu wewe', 'your name', 'are you human', 'are you real', 'are you a robot', 'are you ai', 'danielle'],
     answer: () => ({ mood: 'happy', text: `I’m ${ASSISTANT}, FutureTech Africa’s website assistant. Cheerful, quick, and honest: I’m automated, not a person. I answer from what’s on this site, and I’ll hand you to the team for anything else.`, suggestions: STARTERS }),
   },
   {

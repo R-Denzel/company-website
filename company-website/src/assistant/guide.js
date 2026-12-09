@@ -122,7 +122,7 @@ const estimate = (flow, language, market) => {
   const summary = `${lines.join('\n')}\n${sums.join('\n')}`;
   const message = `${t(language, 'Hello, Danielle gave me this estimate and I would like a quote:', 'Habari, Danielle amenipa kadirio hili na ningependa nukuu:')}\n${summary}`;
   return {
-    language, market, flow: null, mood: 'happy', estimate: summary,
+    language, market, flow: null, mood: 'happy', estimate: summary, priced: { kind: 'estimate', answers: flow.answers },
     text: `${t(language, 'Here’s your estimate', 'Hili ndilo kadirio lako')} (${markets[market].name}):\n${summary}\n${note}`,
     links: [
       { label: t(language, 'Send on WhatsApp', 'Tuma kwa WhatsApp'), href: whatsappLink(market, message) },
@@ -213,6 +213,30 @@ export const handover = (messages, language, market) => {
   };
 };
 
+// ---- Switching currency, country or language ---------------------------------------------------
+
+// Naming a currency or country switches it. (M-Pesa alone doesn't: it only describes a payment.)
+const MARKET_WORDS = { ke: ['kenya', 'kenyan', 'nairobi', 'kes', 'ksh', 'kshs'], ug: ['uganda', 'ugandan', 'kampala', 'ugx', 'ushs'] };
+const LANGUAGE_WORDS = { sw: ['kiswahili', 'swahili'], en: ['english', 'kiingereza'] };
+
+// What can be left over when someone is only asking to switch.
+const FILLER = new Set(('a am an and are back based can change convert currency do for from give go how i im in instead is it its me money much my now of on ok okay our please same see shillings show speak switch talk that the them then this to us use want we what whats with you your answer reply about prices price amount '
+  + 'ni bei gani ngapi kwa niko tuko niambie nipe badilisha tumia ongea jibu hiyo hizo iko weka sasa tafadhali pesa shilingi ya za').split(' '));
+
+const named = (text, groups) => {
+  const said = String(text).toLowerCase().replace(/[’']/g, '').split(/[^\p{L}]+/u).filter(Boolean);
+  const key = Object.keys(groups).find((name) => said.some((word) => groups[name].includes(word)));
+  const switchesOnly = said.every((word) => FILLER.has(word) || Object.values(groups).flat().includes(word));
+  return { key, switchesOnly };
+};
+
+/** The price list or estimate she last gave, worked out again for another currency or language. */
+const again = (priced, language, market) => {
+  if (priced.kind === 'estimate') return estimate({ type: 'estimate', answers: priced.answers }, language, market);
+  const phrase = { website: 'website', ecommerce: 'online shop', mobile: 'mobile app', pos: 'pos', payments: 'payment integration', systems: 'crm', ai: 'chatbot', seo: 'seo' }[priced.id];
+  return { ...ask(`price ${phrase}`, { market, language }), flow: null };
+};
+
 // ---- One turn of the conversation --------------------------------------------------------------
 
 const KIND_OF_TOPIC = { website: 'website', ecommerce: 'shop', mobile: 'app', pos: 'pos', systems: 'system', ai: 'ai' };
@@ -231,14 +255,9 @@ const pickOption = (options, words) => options
   .filter(([, points]) => points)
   .sort((a, b) => b[1] - a[1])[0]?.[0];
 
-/**
- * Takes what the visitor said and the conversation so far ({ market, topic, language, flow,
- * estimateKind }) and returns Danielle's reply, including the flow to carry into the next turn.
- */
-export const converse = (text, state) => {
+const turn = (text, state) => {
   const words = tokens(text);
-  const language = detectLanguage(text, state.language);
-  const market = mentions(words, ['kenya', 'nairobi']) ? 'ke' : mentions(words, ['uganda', 'kampala']) ? 'ug' : state.market;
+  const { language, market } = state;
 
   const start = (kind) => {
     const flow = { type: 'estimate', answers: kind ? { kind } : {} };
@@ -291,4 +310,40 @@ export const converse = (text, state) => {
   // After a price or a "yes we do that", offer to work out their own figure.
   const offer = kind && [t(answer.language, 'Estimate this', 'Kadiria hili'), ...(answer.suggestions || []).slice(0, 2)];
   return { ...answer, flow: null, estimateKind: kind, suggestions: offer || answer.suggestions };
+};
+
+/**
+ * Takes what the visitor said and the conversation so far ({ market, topic, language, flow,
+ * estimateKind, priced }) and returns Danielle's reply. `switchMarket` asks the site to change country.
+ */
+export const converse = (text, state) => {
+  const country = named(text, MARKET_WORDS);
+  const tongue = named(text, LANGUAGE_WORDS);
+  const language = tongue.key || detectLanguage(text, state.language);
+  const market = country.key || state.market;
+  const switching = { switchMarket: country.key };
+  const onlySwitching = (country.key || tongue.key) && named(text, { ...MARKET_WORDS, ...LANGUAGE_WORDS }).switchesOnly;
+  // "Show me the Uganda prices" with nothing priced yet is still a request to see the page.
+  const wantsPage = mentions(tokens(text), SHOW_WORDS);
+
+  if (onlySwitching && !(wantsPage && !state.priced)) {
+    const done = country.key
+      ? t(language, `Done, ${markets[market].name} it is: prices in ${markets[market].currency}.`, `Sawa, ${markets[market].name}: bei kwa ${markets[market].currency}.`)
+      : t(language, 'Sure, English it is.', 'Sawa, tuongee Kiswahili.');
+    if (state.flow) {
+      const waiting = question(state.flow, language, market, `${done} `);
+      return { ...waiting, ...switching };
+    }
+    if (state.priced) {
+      const repeat = again(state.priced, language, market);
+      return { ...repeat, ...switching, text: `${done}\n\n${repeat.text}` };
+    }
+    return {
+      ...switching, language, flow: null, mood: 'happy',
+      text: `${done} ${t(language, 'What would you like to know?', 'Ungependa kujua nini?')}`,
+      suggestions: language === 'sw' ? ['Tovuti ni bei gani?', 'Kadiria mradi wangu'] : ['How much is a website?', 'Estimate my project'],
+    };
+  }
+
+  return { ...turn(text, { ...state, language, market }), ...switching };
 };

@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ASSISTANT, GREETING, STARTERS } from '../assistant/danielle';
 import { converse, handover } from '../assistant/guide';
 import { SW_GREETING, SW_STARTERS } from '../assistant/swahili';
-import { useMarket } from '../lib/preferences';
+import { setMarket, useMarket } from '../lib/preferences';
 import DanielleFace from './DanielleFace';
 import { sampleFor } from '../samples/registry';
 import { createCallListener, describeRecognitionError, getSpeechSupport, hasVoiceFor, speak, stopSpeaking, warmUpVoices } from '../voicebridge/speech';
@@ -63,7 +63,7 @@ const Danielle = () => {
   const handsFreeRef = useRef(false);
   const listenAgain = useRef(() => {});
   // What the conversation is about: topic, a half-finished estimate, and what to estimate next.
-  const memory = useRef({ topic: null, flow: null, estimateKind: null });
+  const memory = useRef({ topic: null, flow: null, estimateKind: null, priced: null });
   const listener = useRef(null);
   const nextId = useRef(1);
   const input = useRef(null);
@@ -154,8 +154,10 @@ const Danielle = () => {
     const visitor = { id: nextId.current++, role: 'visitor', text };
     if (answer.handover) answer = handover([...messages, visitor], answer.language, market.code);
     else {
-      const { flow = null, estimateKind = memory.current.estimateKind, topic = memory.current.topic } = answer;
-      memory.current = { flow, estimateKind, topic };
+      const { flow = null, estimateKind = memory.current.estimateKind, topic = memory.current.topic, priced = memory.current.priced } = answer;
+      memory.current = { flow, estimateKind, topic, priced };
+      // The header switch and page prices follow what the visitor told her.
+      if (answer.switchMarket) setMarket(answer.switchMarket);
     }
     if (handsFreeRef.current && /\b(bye|goodbye|kwaheri|stop|acha)\b/i.test(text)) setTalking(false);
     setLanguage(answer.language);
