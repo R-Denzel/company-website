@@ -28,17 +28,6 @@ export default {
           invert: '#C2C5D6',
         },
         danger: '#A5261B',
-        // BookEase concept demo only.
-        be: {
-          cream: '#FBF7F2',
-          blush: '#F4DFDB',
-          rose: '#9C4A55',
-          charcoal: '#2B2728',
-          champagne: '#D9BC86',
-          bronze: '#7A5C28',
-          line: '#EADFD4',
-          smoke: '#665D59',
-        },
         // Voltway sample shop only.
         violet: { DEFAULT: '#6440F5', deep: '#4B2CCB', soft: '#C8BAFF' },
         coral: { DEFAULT: '#FF7A5C', soft: '#FFC3B3' },

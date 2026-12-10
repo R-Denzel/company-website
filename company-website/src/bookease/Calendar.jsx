@@ -6,7 +6,7 @@ import { addBooking, customerOf, useDiary } from './store';
 import { Card, input, Modal, primaryButton } from './ui';
 
 const SLOT = 36; // pixels per half hour in the day view
-const COLOURS = { sarah: 'border-be-rose bg-be-blush', michelle: 'border-be-champagne bg-amber-50', grace: 'border-emerald-600 bg-emerald-50' };
+const COLOURS = { sarah: 'border-brand-deep bg-brand-pale', michelle: 'border-ink bg-mist', grace: 'border-emerald-600 bg-emerald-50' };
 
 const monthStart = (key) => `${key.slice(0, 7)}-01`;
 const weekStart = (key) => {
@@ -67,8 +67,8 @@ const NewBooking = ({ date: initialDate, onClose }) => {
             {slots.length ? slots.map((slot) => <option key={slot} value={slot}>{clock(slot)}</option>) : <option value="">No free times</option>}
           </select>
         </label>
-        {isFull(diary.appointments, { employeeId: form.employeeId, date: form.date, limit }) && <p className="text-be-rose">That day has reached the limit of {limit}. Pick another date.</p>}
-        {error && <p role="alert" className="text-be-rose">{error}</p>}
+        {isFull(diary.appointments, { employeeId: form.employeeId, date: form.date, limit }) && <p className="text-brand-deep">That day has reached the limit of {limit}. Pick another date.</p>}
+        {error && <p role="alert" className="text-brand-deep">{error}</p>}
         <button type="submit" disabled={start === undefined} className={`${primaryButton} w-full`}>Add booking</button>
       </form>
     </Modal>
@@ -100,13 +100,13 @@ const Calendar = ({ onOpen }) => {
   return (
     <Card>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" aria-label="Previous" onClick={() => setDate(shift(date, view, -1))} className="grid h-10 w-10 place-items-center rounded-full border border-be-line"><ChevronLeft aria-hidden="true" className="h-4 w-4" /></button>
-        <button type="button" aria-label="Next" onClick={() => setDate(shift(date, view, 1))} className="grid h-10 w-10 place-items-center rounded-full border border-be-line"><ChevronRight aria-hidden="true" className="h-4 w-4" /></button>
-        <button type="button" onClick={() => setDate(today)} className="h-10 rounded-full border border-be-line px-4 text-sm font-semibold">Today</button>
+        <button type="button" aria-label="Previous" onClick={() => setDate(shift(date, view, -1))} className="grid h-10 w-10 place-items-center rounded-full border border-line"><ChevronLeft aria-hidden="true" className="h-4 w-4" /></button>
+        <button type="button" aria-label="Next" onClick={() => setDate(shift(date, view, 1))} className="grid h-10 w-10 place-items-center rounded-full border border-line"><ChevronRight aria-hidden="true" className="h-4 w-4" /></button>
+        <button type="button" onClick={() => setDate(today)} className="h-10 rounded-full border border-line px-4 text-sm font-semibold">Today</button>
         <h3 className="mr-auto font-elegant text-2xl font-semibold" aria-live="polite">{title}</h3>
-        <div role="group" aria-label="Calendar view" className="flex rounded-full border border-be-line p-0.5">
+        <div role="group" aria-label="Calendar view" className="flex rounded-full border border-line p-0.5">
           {['day', 'week', 'month'].map((entry) => (
-            <button key={entry} type="button" aria-pressed={view === entry} onClick={() => setView(entry)} className={`h-9 rounded-full px-4 text-sm font-semibold capitalize ${view === entry ? 'bg-be-charcoal text-paper' : ''}`}>{entry}</button>
+            <button key={entry} type="button" aria-pressed={view === entry} onClick={() => setView(entry)} className={`h-9 rounded-full px-4 text-sm font-semibold capitalize ${view === entry ? 'bg-ink text-paper' : ''}`}>{entry}</button>
           ))}
         </div>
         <button type="button" onClick={() => setAdding(true)} className={primaryButton}><Plus aria-hidden="true" className="h-4 w-4" />Add booking</button>
@@ -117,10 +117,10 @@ const Calendar = ({ onOpen }) => {
           <div className="grid min-w-[34rem] grid-cols-[3.5rem_repeat(3,1fr)] gap-x-2">
             <span />
             {employees.map((entry) => <p key={entry.id} className="pb-2 text-center text-sm font-semibold">{entry.name}</p>)}
-            <div>{hours.map((hour) => <p key={hour} style={{ height: SLOT * 2 }} className="border-t border-be-line pt-0.5 text-xs text-be-smoke">{clock(hour)}</p>)}</div>
+            <div>{hours.map((hour) => <p key={hour} style={{ height: SLOT * 2 }} className="border-t border-line pt-0.5 text-xs text-muted">{clock(hour)}</p>)}</div>
             {employees.map((employee) => (
-              <div key={employee.id} className="relative bg-be-cream/60">
-                {hours.map((hour) => <div key={hour} style={{ height: SLOT * 2 }} className="border-t border-be-line" />)}
+              <div key={employee.id} className="relative bg-mist/60">
+                {hours.map((hour) => <div key={hour} style={{ height: SLOT * 2 }} className="border-t border-line" />)}
                 {on(date).filter((entry) => entry.employeeId === employee.id).map((entry) => (
                   <div key={entry.id} className="absolute inset-x-0.5" style={{ top: ((entry.start - studio.open) / 30) * SLOT + 1, height: (entry.duration / 30) * SLOT - 2 }}>
                     {chip(entry, 'h-full !py-0.5 leading-tight')}
@@ -135,11 +135,11 @@ const Calendar = ({ onOpen }) => {
       {view === 'week' && (
         <div className="mt-4 grid gap-3 md:grid-cols-7 md:gap-2">
           {Array.from({ length: 7 }, (unused, index) => addDays(weekStart(date), index)).map((day) => (
-            <div key={day} className={`rounded-xl p-2 ${day === today ? 'bg-be-blush/50' : 'bg-be-cream/60'}`}>
+            <div key={day} className={`rounded-xl p-2 ${day === today ? 'bg-brand-pale/50' : 'bg-mist/60'}`}>
               <button type="button" onClick={() => { setDate(day); setView('day'); }} className="mb-2 w-full text-left text-sm font-semibold">{longDate(day, { weekday: 'short', day: 'numeric' })}</button>
               <div className="space-y-1.5">
                 {on(day).map((entry) => chip(entry))}
-                {!on(day).length && <p className="text-xs text-be-smoke">No bookings</p>}
+                {!on(day).length && <p className="text-xs text-muted">No bookings</p>}
               </div>
             </div>
           ))}
@@ -148,14 +148,14 @@ const Calendar = ({ onOpen }) => {
 
       {view === 'month' && (
         <div className="mt-4 grid grid-cols-7 gap-1 text-center">
-          {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => <p key={day} className="text-xs font-semibold text-be-smoke">{day}</p>)}
+          {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => <p key={day} className="text-xs font-semibold text-muted">{day}</p>)}
           {Array.from({ length: 42 }, (unused, index) => addDays(gridStart, index)).map((day) => {
             const count = on(day).length;
             const inMonth = day.slice(0, 7) === date.slice(0, 7);
             return (
-              <button key={day} type="button" onClick={() => { setDate(day); setView('day'); }} aria-label={`${longDate(day)}: ${count} bookings`} className={`flex min-h-16 flex-col items-center justify-between rounded-xl border p-1.5 ${day === today ? 'border-be-rose' : 'border-be-line'} ${inMonth ? 'bg-paper' : 'bg-be-cream text-be-smoke'}`}>
+              <button key={day} type="button" onClick={() => { setDate(day); setView('day'); }} aria-label={`${longDate(day)}: ${count} bookings`} className={`flex min-h-16 flex-col items-center justify-between rounded-xl border p-1.5 ${day === today ? 'border-brand-deep' : 'border-line'} ${inMonth ? 'bg-paper' : 'bg-mist text-muted'}`}>
                 <span className="text-sm font-semibold">{Number(day.slice(8))}</span>
-                {count > 0 && <span className="rounded-full bg-be-blush px-2 text-xs font-semibold text-be-rose">{count}<span className="hidden sm:inline"> booked</span></span>}
+                {count > 0 && <span className="rounded-full bg-brand-pale px-2 text-xs font-semibold text-brand-deep">{count}<span className="hidden sm:inline"> booked</span></span>}
               </button>
             );
           })}
@@ -163,7 +163,7 @@ const Calendar = ({ onOpen }) => {
       )}
 
       {view !== 'month' && (
-        <p className="mt-4 flex flex-wrap gap-4 text-xs text-be-smoke">
+        <p className="mt-4 flex flex-wrap gap-4 text-xs text-muted">
           {employees.map((entry) => <span key={entry.id} className="inline-flex items-center gap-1.5"><span className={`h-3 w-3 rounded-sm border-l-4 ${COLOURS[entry.id]}`} />{entry.name}</span>)}
         </p>
       )}

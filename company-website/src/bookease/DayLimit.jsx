@@ -21,7 +21,7 @@ const DayLimit = ({ person }) => {
           {[1, 2, 3, 4, 5, 6, 8, 10].map((count) => <option key={count} value={count}>{count}</option>)}
         </select>
       </label>
-      {limit > 0 && <p className="mt-2 text-xs text-be-smoke">Once a day has {limit}, customers are offered other days.</p>}
+      {limit > 0 && <p className="mt-2 text-xs text-muted">Once a day has {limit}, customers are offered other days.</p>}
       {extra > 0 && (
         <>
           <p className="mt-3">{extra} booking{extra === 1 ? ' is' : 's are'} over this limit.</p>
@@ -30,7 +30,7 @@ const DayLimit = ({ person }) => {
           </button>
         </>
       )}
-      {moved > 0 && <p role="status" className="mt-2 font-semibold text-be-rose">Moved {moved} booking{moved === 1 ? '' : 's'}. In a real system the customers would be told.</p>}
+      {moved > 0 && <p role="status" className="mt-2 font-semibold text-brand-deep">Moved {moved} booking{moved === 1 ? '' : 's'}. In a real system the customers would be told.</p>}
     </div>
   );
 };

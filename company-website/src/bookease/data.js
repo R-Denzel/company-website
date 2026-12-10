@@ -43,7 +43,7 @@ export const STATUSES = {
   pending: { label: 'Pending', tone: 'bg-amber-100 text-amber-900' },
   confirmed: { label: 'Confirmed', tone: 'bg-sky-100 text-sky-900' },
   arrived: { label: 'Arrived', tone: 'bg-violet-100 text-violet-900' },
-  'in-progress': { label: 'In progress', tone: 'bg-be-blush text-be-rose' },
+  'in-progress': { label: 'In progress', tone: 'bg-brand-deep text-paper' },
   completed: { label: 'Completed', tone: 'bg-emerald-100 text-emerald-900' },
   'no-show': { label: 'No-show', tone: 'bg-stone-200 text-stone-700' },
   cancelled: { label: 'Cancelled', tone: 'bg-stone-200 text-stone-700' },

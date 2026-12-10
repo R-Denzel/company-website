@@ -8,7 +8,7 @@ export const samples = [
   {
     base: '/work/bookease/demo',
     name: 'BookEase',
-    curtain: { mark: '/favicon.svg', className: 'bg-[#2b2728] text-[#fbf7f2]' },
+    curtain: { mark: '/favicon.svg', className: 'bg-[#090425] text-white' },
     ...preloadable(() => import('../bookease/DemoApp')),
   },
   {

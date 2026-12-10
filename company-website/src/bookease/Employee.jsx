@@ -21,14 +21,14 @@ const Appointment = ({ entry, showDate, onOpen }) => {
   // Today's visits can be moved along, and so can bookings made in the demo, whatever their date.
   const next = (!showDate || entry.isNew) && NEXT[entry.status];
   return (
-    <li className="rounded-2xl border border-be-line bg-paper p-4">
+    <li className="rounded-2xl border border-line bg-paper p-4">
       <div className="flex flex-wrap items-start gap-3">
         <p className="w-16 font-elegant text-2xl font-semibold">{clock(entry.start)}</p>
         <div className="min-w-0 flex-1">
-          <p className="font-semibold">{customer.name}{entry.isNew && <span className="ml-2 rounded-full bg-be-champagne/25 px-2 py-0.5 text-xs text-be-bronze">New booking</span>}</p>
-          <p className="text-sm text-be-smoke">{service.name} · {service.duration} min · {money(entry.price)}</p>
-          <p className="text-sm text-be-smoke">{showDate ? longDate(entry.date) : customer.phone}</p>
-          {entry.movedFrom && <p className="text-xs font-semibold text-be-bronze">Moved from {longDate(entry.movedFrom)}</p>}
+          <p className="font-semibold">{customer.name}{entry.isNew && <span className="ml-2 rounded-full bg-brand-light/25 px-2 py-0.5 text-xs text-brand-deep">New booking</span>}</p>
+          <p className="text-sm text-muted">{service.name} · {service.duration} min · {money(entry.price)}</p>
+          <p className="text-sm text-muted">{showDate ? longDate(entry.date) : customer.phone}</p>
+          {entry.movedFrom && <p className="text-xs font-semibold text-brand-deep">Moved from {longDate(entry.movedFrom)}</p>}
         </div>
         <StatusPill status={entry.status} />
       </div>
@@ -59,18 +59,18 @@ const Employee = () => {
         <Card className="text-center">
           <Avatar name={person.name} className="mx-auto h-20 w-20 text-2xl" />
           <h2 className="mt-3 font-elegant text-3xl font-semibold">{person.name}</h2>
-          <p className="text-sm font-semibold text-be-rose">{person.role}</p>
-          <p className="mt-2 text-sm text-be-smoke">{person.bio}</p>
+          <p className="text-sm font-semibold text-brand-deep">{person.role}</p>
+          <p className="mt-2 text-sm text-muted">{person.bio}</p>
           <p className="mt-3 text-sm">{todays.filter((entry) => entry.status === 'completed').length} of {todays.length} done today</p>
         </Card>
         <Card>
           <DayLimit key={person.id} person={person} />
         </Card>
         <Card className="!p-3">
-          <p className="px-1 text-xs font-semibold text-be-smoke">View the demo as</p>
+          <p className="px-1 text-xs font-semibold text-muted">View the demo as</p>
           <div className="mt-2 grid grid-cols-3 gap-1">
             {employees.map((entry) => (
-              <button key={entry.id} type="button" aria-pressed={entry.id === person.id} onClick={() => setParams({ as: entry.id }, { replace: true })} className={`h-10 rounded-full text-sm font-semibold ${entry.id === person.id ? 'bg-be-charcoal text-paper' : 'hover:bg-be-blush'}`}>{entry.name}</button>
+              <button key={entry.id} type="button" aria-pressed={entry.id === person.id} onClick={() => setParams({ as: entry.id }, { replace: true })} className={`h-10 rounded-full text-sm font-semibold ${entry.id === person.id ? 'bg-ink text-paper' : 'hover:bg-brand-pale'}`}>{entry.name}</button>
             ))}
           </div>
         </Card>
@@ -79,7 +79,7 @@ const Employee = () => {
         <section aria-labelledby="today-title">
           <h3 id="today-title" className="font-elegant text-2xl font-semibold">Today, {longDate(today)}</h3>
           <ul className="mt-3 space-y-3">{todays.map((entry) => <Appointment key={entry.id} entry={entry} onOpen={setOpen} />)}</ul>
-          {!todays.length && <p className="mt-3 text-sm text-be-smoke">Nothing booked today.</p>}
+          {!todays.length && <p className="mt-3 text-sm text-muted">Nothing booked today.</p>}
         </section>
         <section aria-labelledby="next-title">
           <h3 id="next-title" className="font-elegant text-2xl font-semibold">Upcoming</h3>

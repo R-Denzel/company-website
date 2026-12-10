@@ -17,7 +17,7 @@ const ROLES = [
 
 const Frame = ({ role, children, version }) => (
   <>
-    <p className="mb-4 text-sm text-be-smoke"><span className="font-semibold text-be-charcoal">{ROLES[role][3]}</span> All three views share the same diary.</p>
+    <p className="mb-4 text-sm text-muted"><span className="font-semibold text-ink">{ROLES[role][3]}</span> All three views share the same diary.</p>
     {/* A reset starts each view again from scratch. */}
     <div key={version}>{children}</div>
   </>
@@ -31,22 +31,22 @@ const DemoApp = () => {
   const view = (role, element) => <Frame role={role} version={version}>{element}</Frame>;
 
   return (
-    <div className="min-h-screen bg-be-cream text-be-charcoal">
-      <header className="sticky top-0 z-30 border-b border-be-line bg-be-cream/95 backdrop-blur">
+    <div className="min-h-screen bg-mist text-ink">
+      <header className="sticky top-0 z-30 border-b border-line bg-mist/95 backdrop-blur">
         <div className="shell flex flex-wrap items-center gap-x-3 gap-y-2 py-3 sm:gap-x-4">
-          <Link to="/work/bookease" aria-label="Leave the demo, back to the BookEase overview" className="grid h-10 w-10 place-items-center rounded-full border border-be-line bg-paper hover:border-be-charcoal">
+          <Link to="/work/bookease" aria-label="Leave the demo, back to the BookEase overview" className="grid h-10 w-10 place-items-center rounded-full border border-line bg-paper hover:border-ink">
             <ArrowLeft aria-hidden="true" className="h-4 w-4" />
           </Link>
           <Mark />
-          <span className="rounded-full bg-be-charcoal px-2.5 py-1 text-xs font-bold tracking-widest text-paper">DEMO</span>
-          <button type="button" onClick={() => setConfirming(true)} aria-label="Reset demo" className="ml-auto inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-full border border-be-line bg-paper px-0 text-sm sm:px-4 font-semibold hover:border-be-charcoal lg:order-last lg:ml-0">
+          <span className="rounded-full bg-ink px-2.5 py-1 text-xs font-bold tracking-widest text-paper">DEMO</span>
+          <button type="button" onClick={() => setConfirming(true)} aria-label="Reset demo" className="ml-auto inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-full border border-line bg-paper px-0 text-sm sm:px-4 font-semibold hover:border-ink lg:order-last lg:ml-0">
             <RotateCcw aria-hidden="true" className="h-4 w-4" /><span className="hidden sm:inline">Reset demo</span>
           </button>
-          <nav aria-label="Demo roles" className="flex w-full rounded-full border border-be-line bg-paper p-1 lg:ml-auto lg:w-auto">
+          <nav aria-label="Demo roles" className="flex w-full rounded-full border border-line bg-paper p-1 lg:ml-auto lg:w-auto">
             {ROLES.map(([to, label, icon]) => {
               const Icon = icon;
               return (
-              <NavLink key={to} to={to} end className={({ isActive }) => `flex h-10 flex-1 items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold sm:px-5 ${isActive ? 'bg-be-charcoal text-paper' : 'hover:bg-be-blush'}`}>
+              <NavLink key={to} to={to} end className={({ isActive }) => `flex h-10 flex-1 items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold sm:px-5 ${isActive ? 'bg-ink text-paper' : 'hover:bg-brand-pale'}`}>
                 <Icon aria-hidden="true" className="h-4 w-4" />{label}
               </NavLink>
               );
@@ -62,7 +62,7 @@ const DemoApp = () => {
           <Route path="employee" element={view(2, <Employee />)} />
           <Route path="*" element={view(0, <Customer />)} />
         </Routes>
-        <p className="mt-8 text-center text-xs text-be-smoke">
+        <p className="mt-8 text-center text-xs text-muted">
           BookEase is a product concept by FutureTech Africa. The Glow Studio, its people and bookings are invented. No real appointments, payments, SMS, WhatsApp or email.
         </p>
       </main>
