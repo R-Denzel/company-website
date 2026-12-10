@@ -68,7 +68,7 @@ const endpointDelay = (text, settled) => {
  * `isVoiceActive` (optional) reports live microphone energy, so a caller who is still speaking
  * isn't cut off while the recogniser catches up.
  */
-export const createCallListener = ({ language = 'en', isVoiceActive, onSpeech, onInterim, onUtterance, onSilence, onError }) => {
+export const createCallListener = ({ language = 'en', patience = 1, isVoiceActive, onReady, onSpeech, onInterim, onUtterance, onSilence, onError }) => {
   const Recognition = RecognitionClass();
   if (!Recognition) return null;
 
@@ -128,7 +128,7 @@ export const createCallListener = ({ language = 'en', isVoiceActive, onSpeech, o
         return;
       }
       commit();
-    }, endpointDelay(text, lastSettled));
+    }, endpointDelay(text, lastSettled) * patience);
   };
 
   const build = () => {
@@ -140,6 +140,7 @@ export const createCallListener = ({ language = 'en', isVoiceActive, onSpeech, o
 
     instance.onstart = () => {
       running = true;
+      if (!destroyed) onReady?.();
     };
     instance.onresult = (event) => {
       if (destroyed) return;
@@ -290,6 +291,13 @@ const PREFERRED_VOICES = {
   sw: [/zuri/i, /rafiki/i, /natural/i, /neural/i, /google/i],
 };
 
+// Women's voices, most human first: Edge's "Natural" voices, then the better built-in ones.
+const FEMALE_VOICES = {
+  en: [/asilia/i, /sonia.*natural/i, /libby.*natural/i, /(aria|jenny|ava|emma|leah|ezinne|natasha|clara).*natural/i, /google uk english female/i,
+    /samantha|serena|martha|karen|moira|tessa/i, /sonia|libby|aria|jenny/i, /hazel|susan|zira|female/i],
+  sw: [/zuri/i, /rehema/i, /female/i],
+};
+
 const cachedVoices = {};
 
 const voicesFor = (language) => {
@@ -299,22 +307,24 @@ const voicesFor = (language) => {
     : all.filter((voice) => voice.lang?.toLowerCase().startsWith('en'));
 };
 
-const pickVoice = (language = 'en') => {
-  if (cachedVoices[language]) return cachedVoices[language];
+const pickVoice = (language = 'en', female = false) => {
+  const key = female ? `${language}:female` : language;
+  if (cachedVoices[key]) return cachedVoices[key];
   const voices = voicesFor(language);
   if (!voices.length) return null;
   const local = (list) => (language === 'sw'
     ? list.find((voice) => /ke/i.test(voice.lang)) || list[0]
     : list.find((voice) => voice.lang.toLowerCase().startsWith('en-gb')) || list.find((voice) => /en-(ke|za|ng|ie|au)/i.test(voice.lang)) || list[0]);
-  for (const pattern of PREFERRED_VOICES[language] || []) {
+  const patterns = [...(female ? FEMALE_VOICES[language] || [] : []), ...(PREFERRED_VOICES[language] || [])];
+  for (const pattern of patterns) {
     const matches = voices.filter((voice) => pattern.test(voice.name));
     if (matches.length) {
-      cachedVoices[language] = local(matches);
-      return cachedVoices[language];
+      cachedVoices[key] = local(matches);
+      return cachedVoices[key];
     }
   }
-  cachedVoices[language] = local(voices);
-  return cachedVoices[language];
+  cachedVoices[key] = local(voices);
+  return cachedVoices[key];
 };
 
 /** True if the browser has a voice for the language (Kiswahili voices are not everywhere). */
@@ -326,8 +336,7 @@ export const warmUpVoices = (onReady) => {
   pickVoice('en');
   onReady?.();
   window.speechSynthesis.addEventListener?.('voiceschanged', () => {
-    delete cachedVoices.en;
-    delete cachedVoices.sw;
+    Object.keys(cachedVoices).forEach((key) => delete cachedVoices[key]);
     onReady?.();
   });
 };
@@ -350,7 +359,7 @@ let cancelCurrent = null;
  * Speaks a reply. onWord fires at word boundaries so the waveform can follow the voice.
  * Resolves when finished or cancelled.
  */
-export const speak = (text, { onWord, language = 'en' } = {}) => new Promise((resolve) => {
+export const speak = (text, { onWord, language = 'en', female = false } = {}) => new Promise((resolve) => {
   if (!getSpeechSupport().synthesis || !text) {
     resolve();
     return;
@@ -360,7 +369,7 @@ export const speak = (text, { onWord, language = 'en' } = {}) => new Promise((re
   // Cancelling an idle synthesiser delays the next utterance in some browsers.
   if (synth.speaking || synth.pending) synth.cancel();
   const chunks = chunk(text);
-  const voice = pickVoice(language);
+  const voice = pickVoice(language, female);
   let index = 0;
   let finished = false;
   let watchdog = null;
@@ -384,7 +393,8 @@ export const speak = (text, { onWord, language = 'en' } = {}) => new Promise((re
     index += 1;
     if (voice) utterance.voice = voice;
     utterance.lang = voice?.lang || (language === 'sw' ? 'sw-KE' : 'en-GB');
-    utterance.rate = language === 'sw' ? 1 : 1.04;
+    // Natural voices sound most human at their own pace.
+    utterance.rate = language === 'sw' || /natural|neural/i.test(voice?.name || '') ? 1 : 1.02;
     utterance.pitch = 1;
     utterance.onboundary = () => onWord?.();
     utterance.onend = next;

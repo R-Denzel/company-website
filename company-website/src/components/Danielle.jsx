@@ -3,11 +3,12 @@ import { AudioLines, Mic, MicOff, Send, SendHorizontal, X } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ASSISTANT, GREETING, STARTERS } from '../assistant/danielle';
 import { converse, handover } from '../assistant/guide';
+import { spoken } from '../assistant/spoken';
 import { SW_GREETING, SW_STARTERS } from '../assistant/swahili';
 import { setMarket, useMarket } from '../lib/preferences';
 import DanielleFace from './DanielleFace';
 import { sampleFor } from '../samples/registry';
-import { createCallListener, describeRecognitionError, getSpeechSupport, hasVoiceFor, speak, stopSpeaking, warmUpVoices } from '../voicebridge/speech';
+import { createCallListener, describeRecognitionError, getSpeechSupport, hasVoiceFor, openMicLevels, speak, stopSpeaking, warmUpVoices } from '../voicebridge/speech';
 
 const linkClass = 'rounded-full border border-brand-deep/30 bg-paper px-3 py-1.5 text-xs font-medium text-brand-deep transition-colors hover:border-brand-deep';
 
@@ -27,8 +28,8 @@ const greetings = {
 };
 
 const WORDS = {
-  en: { subtitle: 'Automated assistant · FutureTech Africa', placeholder: 'Ask a question', listening: 'Listening… speak, then pause.', silence: 'I didn’t hear anything. Tap the microphone to try again, or type.', micStopped: 'The microphone stopped. You can type instead.', found: 'Here is what I found.', talk: 'Hands-free', talkOn: 'Hands-free is on. Say “bye” to stop.', send: 'Send chat to the team' },
-  sw: { subtitle: 'Msaidizi wa kidijitali · FutureTech Africa', placeholder: 'Uliza swali', listening: 'Nasikiliza… ongea, kisha nyamaza.', silence: 'Sikusikia kitu. Gusa kipaza sauti ujaribu tena, au andika.', micStopped: 'Kipaza sauti kimesimama. Unaweza kuandika.', found: 'Haya ndiyo niliyopata.', talk: 'Ongea bila kugusa', talkOn: 'Unaongea bila kugusa. Sema “kwaheri” kuacha.', send: 'Tuma kwa timu' },
+  en: { subtitle: 'Automated assistant · FutureTech Africa', placeholder: 'Ask a question', listening: 'Listening… speak, then pause.', starting: 'Starting the microphone…', speaking: 'Tap the microphone to interrupt.', silence: 'I didn’t hear anything. Tap the microphone to try again, or type.', micStopped: 'The microphone stopped. You can type instead.', talk: 'Hands-free', talkOn: 'Hands-free is on. Say “bye” to stop.', send: 'Send chat to the team' },
+  sw: { subtitle: 'Msaidizi wa kidijitali · FutureTech Africa', placeholder: 'Uliza swali', listening: 'Nasikiliza… ongea, kisha nyamaza.', starting: 'Kipaza sauti kinawashwa…', speaking: 'Gusa kipaza sauti kumkatiza.', silence: 'Sikusikia kitu. Gusa kipaza sauti ujaribu tena, au andika.', micStopped: 'Kipaza sauti kimesimama. Unaweza kuandika.', talk: 'Ongea bila kugusa', talkOn: 'Unaongea bila kugusa. Sema “kwaheri” kuacha.', send: 'Tuma kwa timu' },
 };
 
 /** The site-wide chat assistant: a button in the corner that opens a small conversation. */
@@ -65,6 +66,13 @@ const Danielle = () => {
   // What the conversation is about: topic, a half-finished estimate, and what to estimate next.
   const memory = useRef({ topic: null, flow: null, estimateKind: null, priced: null });
   const listener = useRef(null);
+  const listenerLanguage = useRef('en');
+  const levels = useRef(null);
+  const micLive = useRef(false);
+  const quietTurns = useRef(0);
+  const sendRef = useRef(() => {});
+  const [ready, setReady] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
   const nextId = useRef(1);
   const input = useRef(null);
   const toggle = useRef(null);
@@ -75,6 +83,9 @@ const Danielle = () => {
   const stopListening = useCallback(() => {
     listener.current?.destroy();
     listener.current = null;
+    levels.current?.close();
+    levels.current = null;
+    micLive.current = false;
     setListening(false);
     setHeard('');
   }, []);
@@ -132,17 +143,18 @@ const Danielle = () => {
         express('idle');
         if (handsFreeRef.current) listenAgain.current();
       };
-      // A spoken question gets a spoken answer; long lists stay on screen.
+      // A spoken question gets a spoken answer, in words made for listening.
       // No voice for Kiswahili on this browser also means text only.
       if (!aloud || !support.synthesis || (answer.language === 'sw' && !hasVoiceFor('sw'))) {
         if (handsFreeRef.current) setTimeout(carryOn, reading);
         return;
       }
-      const lines = answer.text.split('\n').filter(Boolean);
-      // Read short answers in full; for long ones, the closing line (often the next question).
-      const said = (lines.length > 2 ? `${WORDS[answer.language].found} ${lines.at(-1)}` : answer.text).replace(/\p{Extended_Pictographic}/gu, '');
       express('talking');
-      speak(said, { language: answer.language }).then(carryOn);
+      setSpeaking(true);
+      speak(spoken(answer), { language: answer.language, female: true }).then(() => {
+        setSpeaking(false);
+        carryOn();
+      });
     }, 400);
   }, [close, express, navigate, support.synthesis]);
 
@@ -172,52 +184,92 @@ const Danielle = () => {
     reply(handover(messages, language, market.code), { aloud: false });
   };
 
+  /** One listener serves the whole conversation, so no words are lost to a fresh start-up. */
   const startListening = () => {
+    // Whatever she was saying or about to do next is interrupted.
+    turn.current += 1;
     stopSpeaking();
     setNotice('');
-    const current = createCallListener({
-      language,
-      onInterim: setHeard,
-      onUtterance: (text) => {
-        stopListening();
-        send(text, { aloud: true });
-      },
-      onSilence: () => {
-        setTalking(false);
-        stopListening();
-        setNotice(words.silence);
-      },
-      onError: (code) => {
-        setTalking(false);
-        stopListening();
-        setNotice(describeRecognitionError(code) || words.micStopped);
-      },
-    });
-    if (!current) return;
-    listener.current = current;
+    setHeard('');
+    if (listener.current && listenerLanguage.current !== language) stopListening();
+    if (!listener.current) {
+      const current = createCallListener({
+        language,
+        // Chat questions are short, so she answers sooner than on a phone call.
+        patience: 0.8,
+        isVoiceActive: () => Boolean(levels.current?.isVoiceActive()),
+        onReady: () => {
+          micLive.current = true;
+          setReady(true);
+        },
+        onInterim: setHeard,
+        onUtterance: (text) => {
+          quietTurns.current = 0;
+          if (handsFreeRef.current) {
+            // Stay warm for the next turn, but ignore everything until she has answered.
+            current.close();
+            setListening(false);
+            setHeard('');
+          } else stopListening();
+          sendRef.current(text, { aloud: true });
+        },
+        onSilence: () => {
+          // Hands-free waits through a couple of quiet spells before giving up.
+          quietTurns.current += 1;
+          if (handsFreeRef.current && quietTurns.current < 3) {
+            current.open();
+            return;
+          }
+          setTalking(false);
+          stopListening();
+          setNotice(words.silence);
+        },
+        onError: (code) => {
+          setTalking(false);
+          stopListening();
+          setNotice(describeRecognitionError(code) || words.micStopped);
+        },
+      });
+      if (!current) return;
+      listener.current = current;
+      listenerLanguage.current = language;
+      // On computers the microphone level tells her you are still talking.
+      if (support.levels && window.matchMedia('(pointer: fine)').matches) {
+        openMicLevels().then((meter) => {
+          if (listener.current === current) levels.current = meter;
+          else meter?.close();
+        }).catch(() => {});
+      }
+    }
+    setReady(micLive.current);
     setListening(true);
-    current.open();
+    listener.current.open();
+  };
+
+  const toggleListening = () => {
+    if (!listening) {
+      quietTurns.current = 0;
+      startListening();
+      return;
+    }
+    // "I'm done": send what was heard, or stop if there was nothing.
+    setTalking(false);
+    if (!listener.current?.finishNow()) stopListening();
   };
 
   const toggleHandsFree = () => {
     setTalking(!handsFree);
-    stopSpeaking();
-    if (handsFree) stopListening();
-    else startListening();
+    quietTurns.current = 0;
+    if (handsFree) {
+      stopSpeaking();
+      stopListening();
+    } else startListening();
   };
 
   useEffect(() => {
-    listenAgain.current = () => {
-      stopListening();
-      startListening();
-    };
+    sendRef.current = send;
+    listenAgain.current = startListening;
   });
-
-  const toggleListening = () => {
-    if (listening) setTalking(false);
-    if (!listening) startListening();
-    else if (!listener.current?.finishNow()) stopListening();
-  };
 
   useEffect(() => warmUpVoices(), []);
 
@@ -234,6 +286,7 @@ const Danielle = () => {
   useEffect(() => () => {
     clearTimeout(moodTimer.current);
     listener.current?.destroy();
+    levels.current?.close();
   }, []);
 
   // The sample shops are separate websites, and the VoiceBridge page has its own voice assistant.
@@ -318,8 +371,10 @@ const Danielle = () => {
             <div ref={end} />
           </div>
 
-          {(notice || listening) && (
-            <p role="status" className="border-t border-line px-4 py-2 text-xs text-muted">{listening ? (handsFree ? words.talkOn : words.listening) : notice}</p>
+          {(notice || listening || speaking) && (
+            <p role="status" className="border-t border-line px-4 py-2 text-xs text-muted">
+              {listening ? (ready ? (handsFree ? words.talkOn : words.listening) : words.starting) : speaking ? words.speaking : notice}
+            </p>
           )}
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 py-2 text-xs font-medium">
