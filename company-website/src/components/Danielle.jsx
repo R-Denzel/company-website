@@ -8,7 +8,7 @@ import { SW_GREETING, SW_STARTERS } from '../assistant/swahili';
 import { setMarket, useMarket } from '../lib/preferences';
 import DanielleFace from './DanielleFace';
 import { sampleFor } from '../samples/registry';
-import { createCallListener, describeRecognitionError, getSpeechSupport, hasVoiceFor, openMicLevels, speak, stopSpeaking, warmUpVoices } from '../voicebridge/speech';
+import { createCallListener, describeRecognitionError, getSpeechSupport, hasVoiceFor, speak, stopSpeaking, warmUpVoices } from '../voicebridge/speech';
 
 const linkClass = 'rounded-full border border-brand-deep/30 bg-paper px-3 py-1.5 text-xs font-medium text-brand-deep transition-colors hover:border-brand-deep';
 
@@ -28,8 +28,8 @@ const greetings = {
 };
 
 const WORDS = {
-  en: { subtitle: 'Automated assistant · FutureTech Africa', placeholder: 'Ask a question', listening: 'Listening… speak, then pause.', starting: 'Starting the microphone…', speaking: 'Tap the microphone to interrupt.', silence: 'I didn’t hear anything. Tap the microphone to try again, or type.', micStopped: 'The microphone stopped. You can type instead.', talk: 'Hands-free', talkOn: 'Hands-free is on. Say “bye” to stop.', send: 'Send chat to the team' },
-  sw: { subtitle: 'Msaidizi wa kidijitali · FutureTech Africa', placeholder: 'Uliza swali', listening: 'Nasikiliza… ongea, kisha nyamaza.', starting: 'Kipaza sauti kinawashwa…', speaking: 'Gusa kipaza sauti kumkatiza.', silence: 'Sikusikia kitu. Gusa kipaza sauti ujaribu tena, au andika.', micStopped: 'Kipaza sauti kimesimama. Unaweza kuandika.', talk: 'Ongea bila kugusa', talkOn: 'Unaongea bila kugusa. Sema “kwaheri” kuacha.', send: 'Tuma kwa timu' },
+  en: { subtitle: 'Automated assistant · FutureTech Africa', placeholder: 'Ask a question', listening: 'Listening… speak, then pause.', starting: 'Starting the microphone…', speaking: 'Tap the microphone to interrupt.', silence: 'I didn’t hear anything. Tap the microphone to try again, or type.', micStopped: 'The microphone stopped. You can type instead.', talk: 'Stop voice chat', talkOn: 'Listening… keep talking. Say “bye” to stop.', send: 'Send chat to the team' },
+  sw: { subtitle: 'Msaidizi wa kidijitali · FutureTech Africa', placeholder: 'Uliza swali', listening: 'Nasikiliza… ongea, kisha nyamaza.', starting: 'Kipaza sauti kinawashwa…', speaking: 'Gusa kipaza sauti kumkatiza.', silence: 'Sikusikia kitu. Gusa kipaza sauti ujaribu tena, au andika.', micStopped: 'Kipaza sauti kimesimama. Unaweza kuandika.', talk: 'Acha mazungumzo ya sauti', talkOn: 'Nasikiliza… endelea kuongea. Sema “kwaheri” kuacha.', send: 'Tuma kwa timu' },
 };
 
 /** The site-wide chat assistant: a button in the corner that opens a small conversation. */
@@ -66,9 +66,6 @@ const Danielle = () => {
   // What the conversation is about: topic, a half-finished estimate, and what to estimate next.
   const memory = useRef({ topic: null, flow: null, estimateKind: null, priced: null });
   const listener = useRef(null);
-  const listenerLanguage = useRef('en');
-  const levels = useRef(null);
-  const micLive = useRef(false);
   const quietTurns = useRef(0);
   const sendRef = useRef(() => {});
   const [ready, setReady] = useState(false);
@@ -83,9 +80,6 @@ const Danielle = () => {
   const stopListening = useCallback(() => {
     listener.current?.destroy();
     listener.current = null;
-    levels.current?.close();
-    levels.current = null;
-    micLive.current = false;
     setListening(false);
     setHeard('');
   }, []);
@@ -184,86 +178,67 @@ const Danielle = () => {
     reply(handover(messages, language, market.code), { aloud: false });
   };
 
-  /** One listener serves the whole conversation, so no words are lost to a fresh start-up. */
+  /**
+   * Listens for one question, with a fresh microphone session each time: a session kept open
+   * while she speaks can go deaf in some browsers.
+   */
   const startListening = () => {
     // Whatever she was saying or about to do next is interrupted.
     turn.current += 1;
     stopSpeaking();
+    stopListening();
     setNotice('');
-    setHeard('');
-    if (listener.current && listenerLanguage.current !== language) stopListening();
-    if (!listener.current) {
-      const current = createCallListener({
-        language,
-        // Chat questions are short, so she answers sooner than on a phone call.
-        patience: 0.8,
-        isVoiceActive: () => Boolean(levels.current?.isVoiceActive()),
-        onReady: () => {
-          micLive.current = true;
-          setReady(true);
-        },
-        onInterim: setHeard,
-        onUtterance: (text) => {
-          quietTurns.current = 0;
-          if (handsFreeRef.current) {
-            // Stay warm for the next turn, but ignore everything until she has answered.
-            current.close();
-            setListening(false);
-            setHeard('');
-          } else stopListening();
-          sendRef.current(text, { aloud: true });
-        },
-        onSilence: () => {
-          // Hands-free waits through a couple of quiet spells before giving up.
-          quietTurns.current += 1;
-          if (handsFreeRef.current && quietTurns.current < 3) {
-            current.open();
-            return;
-          }
-          setTalking(false);
-          stopListening();
-          setNotice(words.silence);
-        },
-        onError: (code) => {
-          setTalking(false);
-          stopListening();
-          setNotice(describeRecognitionError(code) || words.micStopped);
-        },
-      });
-      if (!current) return;
-      listener.current = current;
-      listenerLanguage.current = language;
-      // On computers the microphone level tells her you are still talking.
-      if (support.levels && window.matchMedia('(pointer: fine)').matches) {
-        openMicLevels().then((meter) => {
-          if (listener.current === current) levels.current = meter;
-          else meter?.close();
-        }).catch(() => {});
-      }
-    }
-    setReady(micLive.current);
+    setReady(false);
+    const current = createCallListener({
+      language,
+      // Chat questions are short, so she answers sooner than on a phone call.
+      patience: 0.8,
+      onReady: () => setReady(true),
+      onInterim: setHeard,
+      onUtterance: (text) => {
+        quietTurns.current = 0;
+        stopListening();
+        sendRef.current(text, { aloud: true });
+      },
+      onSilence: () => {
+        // A voice chat waits through a couple of quiet spells before giving up.
+        quietTurns.current += 1;
+        if (handsFreeRef.current && quietTurns.current < 3) {
+          listenAgain.current();
+          return;
+        }
+        setTalking(false);
+        stopListening();
+        setNotice(words.silence);
+      },
+      onError: (code) => {
+        setTalking(false);
+        stopListening();
+        setNotice(describeRecognitionError(code) || words.micStopped);
+      },
+    });
+    if (!current) return;
+    listener.current = current;
     setListening(true);
-    listener.current.open();
+    current.open();
   };
 
+  const endVoiceChat = () => {
+    setTalking(false);
+    stopSpeaking();
+    stopListening();
+  };
+
+  /** One tap starts a conversation: she listens again after every reply until it is ended. */
   const toggleListening = () => {
     if (!listening) {
       quietTurns.current = 0;
+      setTalking(true);
       startListening();
       return;
     }
-    // "I'm done": send what was heard, or stop if there was nothing.
-    setTalking(false);
-    if (!listener.current?.finishNow()) stopListening();
-  };
-
-  const toggleHandsFree = () => {
-    setTalking(!handsFree);
-    quietTurns.current = 0;
-    if (handsFree) {
-      stopSpeaking();
-      stopListening();
-    } else startListening();
+    // Tapped while listening: send what was heard now, or end the chat if nothing was.
+    if (!listener.current?.finishNow()) endVoiceChat();
   };
 
   useEffect(() => {
@@ -286,7 +261,6 @@ const Danielle = () => {
   useEffect(() => () => {
     clearTimeout(moodTimer.current);
     listener.current?.destroy();
-    levels.current?.close();
   }, []);
 
   // The sample shops are separate websites, and the VoiceBridge page has its own voice assistant.
@@ -377,9 +351,9 @@ const Danielle = () => {
             </p>
           )}
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 py-2 text-xs font-medium">
-            {canSpeak && (
-              <button type="button" onClick={toggleHandsFree} aria-pressed={handsFree} className={`flex min-h-8 items-center gap-1.5 ${handsFree ? 'text-brand-deep' : 'text-muted hover:text-ink'}`}>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 py-2 text-xs font-medium empty:hidden">
+            {handsFree && (
+              <button type="button" onClick={endVoiceChat} className="flex min-h-8 items-center gap-1.5 text-brand-deep">
                 <AudioLines aria-hidden="true" className="h-4 w-4" />
                 {words.talk}
               </button>
