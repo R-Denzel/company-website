@@ -234,6 +234,11 @@ const topics = [
     }),
   },
   {
+    id: 'bookease',
+    keywords: ['bookease', 'book ease', 'salon booking', 'salon system', 'salon software', 'booking demo', 'barbershop system', 'spa booking', 'appointment booking'],
+    answer: () => ({ topic: 'BookEase', text: 'BookEase is our concept for a booking and business platform for salons, barbershops, spas and studios. It isn’t commercially available yet, but you can try the interactive demo.', links: [{ label: 'See BookEase', to: '/work/bookease' }, { label: 'Try the demo', to: '/work/bookease/demo' }] }),
+  },
+  {
     id: 'voicebridge',
     keywords: ['voicebridge', 'voice bridge', 'receptionist', 'voice demo', 'ai demo', 'answer phone calls'],
     answer: () => ({ topic: 'ai', text: 'VoiceBridge AI is our receptionist demonstration. You can talk to it in your browser, in English or Kiswahili.', links: [{ label: 'Try VoiceBridge', to: '/work/voicebridge' }] }),

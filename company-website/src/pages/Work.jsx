@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import BookEaseCard from '../components/BookEaseCard';
 import Button from '../components/Button';
 import CallToAction from '../components/CallToAction';
 import CaseStudyExplorer from '../components/CaseStudyExplorer';
@@ -98,10 +99,13 @@ const Work = () => {
         <div className="split mb-10">
           <h2 id="sample-heading" data-split className="text-heading">Demonstrations and sample builds</h2>
           <p data-fade className="max-w-xl text-muted">
-            Sample websites for an invented perfume house and tech shop. They are not client projects.
+            Sample websites for an invented perfume house and tech shop, and a product concept you can try. They are not client projects.
           </p>
         </div>
         <ProjectGrid items={sampleCards} />
+        <div data-fade className="mt-10">
+          <BookEaseCard />
+        </div>
       </section>
 
       <section id="voicebridge" className="shell scroll-mt-24 border-t border-line section" aria-labelledby="voicebridge-heading">

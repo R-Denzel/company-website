@@ -106,7 +106,7 @@ const LABELS = {
   'Email us': 'Tutumie barua pepe', 'Contact form': 'Fomu ya mawasiliano', Consultancy: 'Ushauri', 'Our solutions': 'Suluhisho zetu',
   Pricing: 'Bei', 'How billing works': 'Jinsi ya kulipa', Products: 'Bidhaa', 'Our work': 'Kazi zetu', 'See our work': 'Angalia kazi zetu',
   'Try VoiceBridge': 'Jaribu VoiceBridge', 'Meet the team': 'Kutana na timu', 'Send an enquiry': 'Tuma ombi',
-  'Describe your project': 'Eleza mradi wako', 'Try the beta': 'Jaribu toleo la beta', 'What we do list': 'Tunachofanya',
+  'Describe your project': 'Eleza mradi wako', 'Try the beta': 'Jaribu toleo la beta', 'What we do list': 'Tunachofanya', 'See BookEase': 'Angalia BookEase', 'Try the demo': 'Jaribu onyesho',
 };
 
 const label = (text) => LABELS[text] || text.replace(/^About /, 'Kuhusu ');
@@ -128,6 +128,7 @@ const SAY = {
   CheckinHQ: () => 'CheckinHQ ni mfumo rahisi wa kusimamia uhifadhi kwa hoteli na biashara za huduma. Uko katika toleo la beta.',
   handyman: () => 'Handyman App inasaidia watu kupata na kuhifadhi mafundi wa ukarabati na matengenezo ya nyumbani. Toleo la beta liko wazi kwa watumiaji wa mwanzo.',
   products: () => 'Bidhaa zetu, zote katika toleo la beta:\n• MyDuka: mauzo na bidhaa dukani\n• Payro: kugawana bili\n• CheckinHQ: usimamizi wa uhifadhi\n• Handyman App: kupata mafundi',
+  bookease: () => 'BookEase ni wazo letu la mfumo wa miadi na biashara kwa saluni, vinyozi, spa na studio. Bado haijaanza kuuzwa, lakini unaweza kujaribu onyesho.',
   voicebridge: () => 'VoiceBridge AI ni onyesho la mhudumu wetu wa mapokezi. Unaweza kuzungumza naye kwenye kivinjari, kwa Kiingereza au Kiswahili.',
   portfolio: () => 'Kwenye ukurasa wa Work unaweza kuona bidhaa zetu, tovuti za mfano, tafiti za sekta na onyesho la akili bandia.',
   contact: ({ market }) => `Unaweza kututumia WhatsApp timu ya ${markets[market].name} kwa ${markets[market].phone}, au barua pepe ${EMAIL}.`,

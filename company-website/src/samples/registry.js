@@ -1,10 +1,16 @@
-// Sample websites in the portfolio. Each has its own header, footer and curtain,
+// Full-screen demonstrations and sample websites in the portfolio. Each has its own header, footer and curtain,
 // and is downloaded only when someone opens it.
 import preloadable from '../lib/preloadable';
 import karafuuMark from './karafuu/mark.svg';
 import voltwayMark from '../shop/mark.svg';
 
 export const samples = [
+  {
+    base: '/work/bookease/demo',
+    name: 'BookEase',
+    curtain: { mark: '/favicon.svg', className: 'bg-[#2b2728] text-[#fbf7f2]' },
+    ...preloadable(() => import('../bookease/DemoApp')),
+  },
   {
     base: '/work/tech-shop',
     name: 'Voltway',
