@@ -3,6 +3,7 @@ import { CalendarDays, LayoutDashboard, Scissors, Search, Users, UsersRound } fr
 import { useSearchParams } from 'react-router-dom';
 import AppointmentDetails from './AppointmentDetails';
 import Calendar from './Calendar';
+import DayLimit from './DayLimit';
 import { dateKey, employees, services } from './data';
 import { clock, longDate, money, serviceOf, summarise } from './schedule';
 import { customerOf, useDiary } from './store';
@@ -181,6 +182,7 @@ const Team = ({ data }) => {
           <h3 className="mt-3 font-elegant text-2xl font-semibold">{entry.name}</h3>
           <p className="text-sm text-be-rose">{entry.role}</p>
           <button type="button" onClick={() => setSelected(entry.id)} className="mt-4 rounded-full border border-be-line px-4 py-2 text-sm font-semibold hover:border-be-charcoal">View profile</button>
+          <div className="mt-4 border-t border-be-line pt-4"><DayLimit person={entry} /></div>
         </Card>
       ))}
       {person && (

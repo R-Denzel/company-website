@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { addDays, dateKey, employees, services, studio } from './data';
-import { byTime, clock, employeeOf, freeSlots, longDate, serviceOf } from './schedule';
+import { byTime, clock, employeeOf, freeSlots, isFull, longDate, serviceOf } from './schedule';
 import { addBooking, customerOf, useDiary } from './store';
 import { Card, input, Modal, primaryButton } from './ui';
 
@@ -27,7 +27,8 @@ const NewBooking = ({ date: initialDate, onClose }) => {
   const [form, setForm] = useState({ name: '', phone: '', serviceId: 'manicure', employeeId: 'sarah', date: initialDate < today ? today : initialDate, start: '' });
   const [error, setError] = useState('');
   const able = employees.filter((entry) => entry.services.includes(form.serviceId));
-  const slots = freeSlots(diary.appointments, { employeeId: form.employeeId, date: form.date, duration: serviceOf(form.serviceId).duration, today, now: now.getHours() * 60 + now.getMinutes() });
+  const limit = diary.limits?.[form.employeeId] || 0;
+  const slots = freeSlots(diary.appointments, { employeeId: form.employeeId, date: form.date, duration: serviceOf(form.serviceId).duration, today, now: now.getHours() * 60 + now.getMinutes(), limit });
   const start = slots.includes(Number(form.start)) ? Number(form.start) : slots[0];
 
   const set = (field) => (event) => {
@@ -66,6 +67,7 @@ const NewBooking = ({ date: initialDate, onClose }) => {
             {slots.length ? slots.map((slot) => <option key={slot} value={slot}>{clock(slot)}</option>) : <option value="">No free times</option>}
           </select>
         </label>
+        {isFull(diary.appointments, { employeeId: form.employeeId, date: form.date, limit }) && <p className="text-be-rose">That day has reached the limit of {limit}. Pick another date.</p>}
         {error && <p role="alert" className="text-be-rose">{error}</p>}
         <button type="submit" disabled={start === undefined} className={`${primaryButton} w-full`}>Add booking</button>
       </form>

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowLeft, CalendarCheck2, Check, Clock, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { addDays, dateKey, employees, photos, services, studio } from './data';
-import { clock, employeeOf, freeSlots, longDate, money, serviceOf } from './schedule';
+import { clock, employeeOf, freeSlots, isFull, longDate, money, serviceOf } from './schedule';
 import { addBooking, useDiary } from './store';
 import { Avatar, Card, input, primaryButton, quietButton, SafeImage } from './ui';
 
@@ -23,7 +23,9 @@ const Customer = () => {
   const service = serviceOf(booking.serviceId);
   const employee = employeeOf(booking.employeeId);
   const dates = Array.from({ length: 14 }, (unused, index) => addDays(today, index));
-  const slotsOn = (date) => freeSlots(diary.appointments, { employeeId: booking.employeeId, date, duration: service.duration, today, now: now.getHours() * 60 + now.getMinutes() });
+  const limit = diary.limits?.[booking.employeeId] || 0;
+  const slotsOn = (date) => freeSlots(diary.appointments, { employeeId: booking.employeeId, date, duration: service.duration, today, now: now.getHours() * 60 + now.getMinutes(), limit });
+  const fullOn = (date) => isFull(diary.appointments, { employeeId: booking.employeeId, date, limit });
 
   const update = (change, next) => {
     setBooking((value) => ({ ...value, ...change }));
@@ -149,11 +151,12 @@ const Customer = () => {
                   <button key={date} type="button" disabled={!open} aria-pressed={booking.date === date} onClick={() => update({ date, start: null })} className={`min-w-[4.5rem] shrink-0 rounded-2xl border px-3 py-2 text-center disabled:opacity-35 ${booking.date === date ? 'border-be-charcoal bg-be-charcoal text-paper' : 'border-be-line bg-paper'}`}>
                     <span className="block text-xs">{date === today ? 'Today' : longDate(date, { weekday: 'short' })}</span>
                     <span className="block font-elegant text-2xl font-semibold">{Number(date.slice(8))}</span>
-                    <span className="block text-xs">{longDate(date, { month: 'short' })}</span>
+                    <span className="block text-xs">{fullOn(date) ? 'Full' : longDate(date, { month: 'short' })}</span>
                   </button>
                 );
               })}
             </div>
+            {dates.some(fullOn) && <p className="mt-2 text-sm text-be-rose">{employee.name} takes up to {limit} booking{limit === 1 ? '' : 's'} a day. Please choose a day that isn’t marked Full.</p>}
             {!booking.date && <p className="mt-4 text-sm text-be-smoke">Select a date to see {employee.name}’s free times.</p>}
             {booking.date && (
               <>

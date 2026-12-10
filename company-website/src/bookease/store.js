@@ -1,7 +1,7 @@
 // One shared diary for the customer, owner and employee views. Kept in this browser only.
 import { useSyncExternalStore } from 'react';
 import { dateKey, seedData, STATUSES } from './data.js';
-import { clock, employeeOf, isFree, serviceOf } from './schedule.js';
+import { clock, employeeOf, isFree, isFull, planMoves, serviceOf } from './schedule.js';
 
 const KEY = 'bookease-demo-v1';
 
@@ -49,6 +49,7 @@ export const addBooking = ({ serviceId, employeeId, date, start, name, phone, em
   const diary = current();
   const service = serviceOf(serviceId);
   if (!service || !isFree(diary.appointments, { employeeId, date, start, duration: service.duration })) return null;
+  if (isFull(diary.appointments, { employeeId, date, limit: diary.limits?.[employeeId] })) return null;
 
   const known = diary.customers.find((entry) => entry.phone.replace(/\D/g, '') === phone.replace(/\D/g, '') && entry.name.toLowerCase() === name.trim().toLowerCase());
   const customer = known || { id: `c${Date.now()}`, name: name.trim(), phone: phone.trim(), email: email.trim() };
@@ -77,6 +78,30 @@ export const setStatus = (id, status) => {
     activity: note(diary, `${customerOf(diary, appointment.customerId).name}: ${serviceOf(appointment.serviceId).name} marked ${STATUSES[status].label.toLowerCase()}`),
   });
   return true;
+};
+
+export const setLimit = (employeeId, limit) => {
+  const diary = current();
+  commit({
+    ...diary,
+    limits: { ...diary.limits, [employeeId]: limit },
+    activity: note(diary, `${employeeOf(employeeId).name}: ${limit ? `limit set to ${limit} bookings a day` : 'daily limit removed'}`),
+  });
+};
+
+/** Moves the bookings over the daily limit to later days. Returns how many moved. */
+export const moveExtra = (employeeId) => {
+  const diary = current();
+  const now = new Date();
+  const moves = planMoves(diary.appointments, { employeeId, limit: diary.limits?.[employeeId], today: dateKey(now), now: now.getHours() * 60 + now.getMinutes() });
+  if (!moves.length) return 0;
+  const byId = new Map(moves.map((move) => [move.id, move]));
+  commit({
+    ...diary,
+    appointments: diary.appointments.map((entry) => (byId.has(entry.id) ? { ...entry, ...byId.get(entry.id), movedFrom: entry.date } : entry)),
+    activity: note(diary, `${moves.length} of ${employeeOf(employeeId).name}’s bookings moved to other days`),
+  });
+  return moves.length;
 };
 
 export const resetDemo = () => commit(seedData());
