@@ -105,7 +105,7 @@ const LABELS = {
   'Email us': 'Tutumie barua pepe', 'Contact form': 'Fomu ya mawasiliano', Consultancy: 'Ushauri', 'Our solutions': 'Suluhisho zetu',
   Pricing: 'Bei', 'How billing works': 'Jinsi ya kulipa', Products: 'Bidhaa', 'Our work': 'Kazi zetu', 'See our work': 'Angalia kazi zetu',
   'Try VoiceBridge': 'Jaribu VoiceBridge', 'Meet the team': 'Kutana na timu', 'Send an enquiry': 'Tuma ombi',
-  'Describe your project': 'Eleza mradi wako', 'Try the beta': 'Jaribu toleo la beta',
+  'Describe your project': 'Eleza mradi wako', 'Try the beta': 'Jaribu toleo la beta', 'What we do list': 'Tunachofanya',
 };
 
 const label = (text) => LABELS[text] || text.replace(/^About /, 'Kuhusu ');
@@ -132,6 +132,8 @@ const SAY = {
   location: () => `Tunahudumia biashara nchini Uganda na Kenya. Namba zetu za WhatsApp ni ${markets.ug.phone} (Uganda) na ${markets.ke.phone} (Kenya), na barua pepe ni ${EMAIL}.`,
   terms: ({ termIds }) => `${termIds.map((id) => `• ${TERMS[id]}`).join('\n')}\nNukuu ni halali kwa siku 14. Kazi inaanza baada ya amana kupokelewa.`,
   support: () => 'Tuna mipango mitatu ya msaada:\n• Care Basic: kila mwezi au mwaka\n• Care Plus: kila mwezi\n• Managed Service: mkataba maalum wa kila mwezi',
+  unlisted: () => 'Hilo halijaorodheshwa kwenye tovuti, kwa hivyo sitakuahidi. Uliza timu na watakuambia ukweli.',
+  unpublished: () => 'Hatujalichapisha hilo kwenye tovuti, kwa hivyo sitabahatisha. Timu inaweza kukuthibitishia.',
   timeline: () => 'Muda unategemea ukubwa wa kazi, kwa hivyo timu itakuthibitishia baada ya kusikia unachohitaji.',
   team: ({ members }) => {
     const roles = { 'CEO & Founder': 'Mkurugenzi Mkuu na Mwanzilishi', CTO: 'Mkuu wa Teknolojia', 'Head of Design': 'Mkuu wa Usanifu', 'Lead Developer': 'Msanidi Programu Mkuu' };

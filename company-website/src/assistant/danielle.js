@@ -38,7 +38,10 @@ const closeEnough = (a, b) => {
     || (a[start] === b[start + 1] && a[start + 1] === b[start] && rest(a, start + 2) === rest(b, start + 2));
 };
 
-export const tokens = (text) => normalise(text).split(' ').filter(Boolean).map(stem);
+// Different words people use for the same thing.
+const SAME = { application: 'app', applications: 'app', apps: 'app', site: 'website', sites: 'website', webpages: 'webpage', systems: 'system', rates: 'rate' };
+
+export const tokens = (text) => normalise(text).split(' ').filter(Boolean).map((word) => stem(SAME[word] || word));
 
 /** How strongly the question mentions any of these phrases. Longer phrases count for more. */
 export const score = (words, phrases) => phrases.reduce((total, phrase) => {
@@ -56,11 +59,11 @@ const best = (words, list) => list
 
 const offerings = [
   { id: 'website', name: 'websites', packages: ['web-starter', 'web-business', 'web-professional'], pillar: 'software-engineering', keywords: ['website', 'web site', 'web design', 'webpage', 'landing page'] },
-  { id: 'ecommerce', name: 'an online shop', packages: ['web-ecommerce'], pillar: 'software-engineering', keywords: ['ecommerce', 'e commerce', 'online shop', 'online store', 'sell online'] },
-  { id: 'mobile', name: 'a mobile app', packages: ['mobile-app', 'web-app'], pillar: 'software-engineering', keywords: ['mobile app', 'android app', 'iphone app', 'ios app', 'app development', 'build an app', 'web app'] },
+  { id: 'ecommerce', name: 'an online shop', packages: ['web-ecommerce'], pillar: 'software-engineering', keywords: ['ecommerce', 'e commerce', 'online shop', 'online store', 'sell online', 'sell my products', 'products online'] },
+  { id: 'mobile', name: 'web and mobile apps', packages: ['mobile-app', 'web-app'], pillar: 'software-engineering', keywords: ['app', 'mobile app', 'android', 'iphone', 'ios', 'app development', 'build an app', 'web app'] },
   { id: 'pos', name: 'point of sale', packages: ['pos-basic', 'pos-inventory', 'pos-multi'], pillar: 'fintech-payments', keywords: ['point of sale', 'pos', 'till system', 'inventory', 'stock system', 'shop system'] },
   { id: 'payments', name: 'payment integrations', packages: ['gateway-integration', 'mobile-money', 'payment-reconciliation'], pillar: 'fintech-payments', keywords: ['payment', 'mobile money', 'mpesa', 'momo', 'airtel money', 'gateway', 'fintech', 'accept payments'] },
-  { id: 'systems', name: 'business systems', packages: ['basic-management', 'crm', 'inventory-operations', 'multi-department'], pillar: 'business-systems', keywords: ['crm', 'management system', 'business system', 'school system', 'booking system', 'custom software', 'software'] },
+  { id: 'systems', name: 'business systems', packages: ['basic-management', 'crm', 'inventory-operations', 'multi-department'], pillar: 'business-systems', keywords: ['crm', 'management system', 'business system', 'school system', 'booking system', 'custom software', 'software', 'system'] },
   { id: 'ai', name: 'AI and automation', packages: ['basic-workflow', 'whatsapp-automation', 'ai-chatbot'], pillar: 'ai-automation', keywords: ['chatbot', 'chat bot', 'automation', 'automate', 'ai', 'artificial intelligence', 'whatsapp bot', 'assistant like you'] },
   { id: 'seo', name: 'SEO', packages: ['seo-starter', 'seo-growth', 'seo-professional'], pillar: 'growth', keywords: ['seo', 'search engine', 'google ranking', 'rank on google', 'visibility', 'marketing'] },
 ];
@@ -188,7 +191,7 @@ const topics = [
       'digital-transformation': ['digital transformation', 'digitise', 'digitalisation', 'modernise'],
       'it-strategy': ['it strategy', 'cto', 'technology advice', 'vendor selection'],
       cybersecurity: ['cybersecurity', 'cyber security', 'security', 'data protection', 'hacked', 'backup'],
-      'data-analytics': ['data analytics', 'analytics', 'dashboard', 'business intelligence', 'reports'],
+      'data-analytics': ['data analytics', 'data analysis', 'analytics', 'dashboard', 'business intelligence', 'reports'],
       'cloud-infrastructure': ['cloud', 'infrastructure', 'server', 'hosting', 'migration'],
       'project-management': ['project management', 'manage our it project', 'feasibility'],
       'ict-training': ['training', 'train our staff', 'digital skills', 'workshop', 'courses'],
@@ -235,7 +238,7 @@ const topics = [
   },
   {
     id: 'contact',
-    keywords: ['contact', 'reach you', 'get in touch', 'phone number', 'whatsapp', 'email', 'call you', 'talk to someone', 'speak to a person', 'human', 'book a call', 'discovery call', 'meeting', 'hire you', 'get started', 'wasiliana', 'namba'],
+    keywords: ['contact', 'call me', 'complaint', 'reach you', 'get in touch', 'phone number', 'whatsapp', 'email', 'call you', 'talk to someone', 'speak to a person', 'human', 'book a call', 'discovery call', 'meeting', 'hire you', 'get started', 'wasiliana', 'namba'],
     answer: ({ market }) => contactAnswer(market),
   },
   {
@@ -264,6 +267,25 @@ const topics = [
       links: [{ label: 'Pricing', to: '/pricing' }, { label: `WhatsApp ${markets[market].name}`, href: whatsappLink(market) }],
     }),
   },
+  // Things the site doesn't list or publish: say so rather than guess.
+  {
+    id: 'unlisted',
+    keywords: ['graphic design', 'logo', 'social media management', 'cctv', 'repair computer', 'computer repair', 'networking', 'printing', 'what technologies', 'tech stack', 'programming language'],
+    answer: ({ market }) => ({
+      mood: 'talking',
+      text: 'That isn’t something we list on the site, so I won’t promise it. Ask the team and they’ll tell you straight.',
+      links: [{ label: `WhatsApp ${markets[market].name}`, href: whatsappLink(market) }, { label: 'What we do list', to: '/solutions' }],
+    }),
+  },
+  {
+    id: 'unpublished',
+    keywords: ['working hours', 'opening hours', 'office hours', 'open on weekends', 'are you open', 'discount', 'refund', 'privacy', 'data safe', 'warranty', 'guarantee'],
+    answer: ({ market }) => ({
+      mood: 'talking',
+      text: 'We haven’t published that on the site, so I won’t guess. The team can confirm it for you.',
+      links: [{ label: `WhatsApp ${markets[market].name}`, href: whatsappLink(market) }, { label: 'Contact form', to: '/contact' }],
+    }),
+  },
   {
     id: 'timeline',
     keywords: ['how long', 'how soon', 'timeline', 'duration', 'delivery time', 'when can you'],
@@ -271,7 +293,7 @@ const topics = [
   },
   {
     id: 'team',
-    keywords: ['team', 'founder', 'ceo', 'cto', 'who works', 'who owns', 'who runs', 'staff'],
+    keywords: ['team', 'who built this', 'who made this', 'founder', 'ceo', 'cto', 'who works', 'who owns', 'who runs', 'staff'],
     answer: () => ({ text: `Our team:\n${teamMembers.map((member) => `• ${member.name}, ${member.role}`).join('\n')}`, links: [{ label: 'Meet the team', to: '/team' }] }),
   },
   {

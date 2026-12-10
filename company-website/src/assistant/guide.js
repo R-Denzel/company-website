@@ -295,6 +295,10 @@ const turn = (text, state) => {
   if (trouble) return recommend(trouble, language, market);
 
   if (mentions(words, SHOW_WORDS)) {
+    // "Show me prices for websites": give those prices here, and open the page too.
+    if (kindIn(words) && mentions(words, ['price', 'cost', 'bei'])) {
+      return { ...ask(text, { market, topic: state.topic, language }), flow: null, estimateKind: kindIn(words), go: '/pricing#services' };
+    }
     const target = pickOption(PLACES, words);
     if (target) {
       return {
