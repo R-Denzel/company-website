@@ -161,6 +161,13 @@ const topics = [
     small: true,
     answer: () => ({ mood: 'happy', text: pick(['Bye for now! I’ll keep the desk warm.', 'Kwaheri! Come back any time.']) }),
   },
+  // "Ok", "alright" and the like: acknowledge and keep the conversation open.
+  {
+    id: 'okay',
+    keywords: ['ok', 'okay', 'okey', 'okie', 'k', 'kk', 'alright', 'all right', 'sure', 'fine', 'got it', 'i see', 'noted', 'understood', 'makes sense', 'no problem'],
+    small: true,
+    answer: () => ({ mood: 'happy', text: pick(['Alright! What would you like to do next?', 'Okay! I’m here if you have another question.', 'Got it. Anything else I can help with?']), suggestions: STARTERS }),
+  },
   {
     id: 'identity',
     keywords: ['who are you', 'about you', 'about yourself', 'kuhusu wewe', 'your name', 'are you human', 'are you real', 'are you a robot', 'are you ai', 'danielle'],

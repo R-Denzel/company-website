@@ -159,7 +159,7 @@ const Danielle = () => {
       // The header switch and page prices follow what the visitor told her.
       if (answer.switchMarket) setMarket(answer.switchMarket);
     }
-    if (handsFreeRef.current && /\b(bye|goodbye|kwaheri|stop|acha)\b/i.test(text)) setTalking(false);
+    if (handsFreeRef.current && (answer.done || /\b(bye|goodbye|kwaheri|stop|acha)\b/i.test(text))) setTalking(false);
     setLanguage(answer.language);
     setMessages((items) => [...items, visitor]);
     reply(answer, { aloud });

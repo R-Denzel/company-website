@@ -14,7 +14,7 @@ const SWAHILI = new Set(('habari jambo hujambo mambo asante shukrani karibu kwah
   + 'nataka ninataka naomba ningependa nisaidie nieleze niambie nahitaji mko wewe ninyi nanyi yangu yako yenu wetu huduma tovuti programu simu barua kampuni biashara kazi malipo ofisi timu mzaha chekesha '
   + 'sawa ndiyo hapana kuhusu pia sana kwa ya wa za la cha na ni uko hali ushauri mafunzo usalama msaada '
   // Sheng and everyday mixed speech
-  + 'kubonga ma niaje sasa rada poa fiti mnadu mnado ganji chapaa mbogi nikubonge msee manze buda nionyeshe nipeleke fungua kadiria kadirio acha').split(' '));
+  + 'haya basi nimeelewa kubonga ma niaje sasa rada poa fiti mnadu mnado ganji chapaa mbogi nikubonge msee manze buda nionyeshe nipeleke fungua kadiria kadirio acha').split(' '));
 const ENGLISH = new Set('the is are am what how much do does can could you your i me my a an of for to in on and with where who when why tell about have want need please hello thanks'.split(' '));
 
 /** 'sw', 'en', or the language already in use when the words don't say. */
@@ -41,6 +41,7 @@ export const SW_KEYWORDS = {
   ai: ['akili bandia', 'otomatiki', 'roboti ya mazungumzo'],
   seo: ['kuonekana google', 'masoko', 'utafutaji'],
   hello: ['salama', 'shikamoo', 'niaje', 'rada'],
+  okay: ['sawa', 'sawa sawa', 'haya', 'poa', 'nimeelewa', 'basi'],
   thanks: ['shukrani', 'asante sana', 'safi'],
   bye: ['tutaonana', 'baadaye'],
   identity: ['wewe ni nani', 'jina lako', 'wewe ni binadamu', 'wewe ni roboti', 'wewe ni mtu'],
@@ -112,6 +113,7 @@ const label = (text) => LABELS[text] || text.replace(/^About /, 'Kuhusu ');
 
 const SAY = {
   hello: () => pick(['Habari! Nikusaidie nini leo?', 'Karibu sana! Unafanyia kazi nini?']),
+  okay: () => pick(['Sawa! Ungependa nini sasa?', 'Haya! Niko hapa ukiwa na swali lingine.']),
   thanks: () => pick(['Karibu sana! Kuna kingine?', 'Asante kwako pia kwa kutembelea!']),
   bye: () => pick(['Kwaheri! Nitaendelea kulinda dawati.', 'Kwaheri, karibu tena wakati wowote.']),
   identity: () => 'Mimi ni Danielle, msaidizi wa tovuti ya FutureTech Africa. Ni mchangamfu, mwepesi na mkweli: mimi ni programu, si mtu. Najibu kutokana na yaliyo kwenye tovuti hii, na kwa mengine nitakuunganisha na timu.',

@@ -213,6 +213,11 @@ export const handover = (messages, language, market) => {
   };
 };
 
+// ---- "Anything else?" "No." ----------------------------------------------------------------------
+
+const NOTHING_MORE = /^(?:(?:ok|okay|alright|sawa) )?(?:no|nope|nah|not really|not now|nothing|nothing else|no thanks|no thank you|thats all|that is all|thats it|im good|am good|im fine|im okay|all good|hapana|hakuna|hakuna kitu|ni hayo tu|hayo tu|inatosha)(?: (?:thanks|thank you|asante|for now|kwa sasa))*$/;
+const SWAHILI_NO = /hapana|hakuna|hayo|inatosha|asante|sawa/;
+
 // ---- Switching currency, country or language ---------------------------------------------------
 
 // Naming a currency or country switches it. (M-Pesa alone doesn't: it only describes a payment.)
@@ -275,6 +280,10 @@ const turn = (text, state) => {
       const flow = { ...state.flow, answers: { ...state.flow.answers, [current.id]: picked.value } };
       return nextStep(flow) ? question(flow, language, market) : estimate(flow, language, market);
     }
+    // A bare "ok" is not an answer: ask the same question again.
+    if (/^(ok|okay|alright|all right|sure|sawa|haya|got it)[.! ]*$/i.test(text.trim())) {
+      return question(state.flow, language, market, t(language, 'Okay. ', 'Sawa. '));
+    }
     // A question in the middle of it: answer it, then come back to the one waiting.
     const aside = ask(text, { market, topic: state.topic, language });
     const waiting = question(state.flow, aside.language, market);
@@ -329,6 +338,16 @@ export const converse = (text, state) => {
   const onlySwitching = (country.key || tongue.key) && named(text, { ...MARKET_WORDS, ...LANGUAGE_WORDS }).switchesOnly;
   // "Show me the Uganda prices" with nothing priced yet is still a request to see the page.
   const wantsPage = mentions(tokens(text), SHOW_WORDS);
+
+  // With no question of hers waiting, "no" means they are finished.
+  const said = text.toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}]+/gu, ' ').trim();
+  if (!state.flow && NOTHING_MORE.test(said)) {
+    const closing = SWAHILI_NO.test(said) ? 'sw' : state.language;
+    return {
+      language: closing, flow: null, mood: 'happy', done: true,
+      text: t(closing, 'Alright, glad I could help! I’m here whenever you need me.', 'Sawa, nimefurahi kukusaidia! Niko hapa wakati wowote ukinihitaji.'),
+    };
+  }
 
   if (onlySwitching && !(wantsPage && !state.priced)) {
     const done = country.key
