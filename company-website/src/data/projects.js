@@ -1,6 +1,7 @@
 import checkinhq from '../assets/work/checkinhq.jpg';
 import myduka from '../assets/work/myduka.jpg';
 import payro from '../assets/work/payro.jpg';
+import proptrack from '../assets/work/proptrack.jpg';
 import voltway from '../assets/work/voltway.jpg';
 import karafuu from '../assets/work/karafuu.jpg';
 
@@ -52,5 +53,14 @@ export const featuredProjects = [
     url: 'https://checkinhq.vercel.app/',
     image: checkinhq,
     alt: 'CheckinHQ sign-in screen on a green background',
+  },
+  {
+    // Not online yet, so it has no url.
+    name: 'PropTrack',
+    status: 'In development',
+    category: 'Property and tenant management',
+    description: 'Properties, units, tenants and leases in one place, for landlords and property managers.',
+    image: proptrack,
+    alt: 'PropTrack landlord dashboard showing properties, occupied and vacant units, and expected monthly rent',
   },
 ];

@@ -90,7 +90,7 @@ const Work = () => {
       <section id="projects" className="shell scroll-mt-24 border-t border-line section" aria-labelledby="walk-heading">
         <div className="split mb-10">
           <h2 id="walk-heading" data-split className="text-heading">Product walkthroughs</h2>
-          <p data-fade className="max-w-xl text-muted">Our own products, in beta. These are not customer case studies.</p>
+          <p data-fade className="max-w-xl text-muted">Our own products, in beta or in development. These are not customer case studies.</p>
         </div>
         <ProjectGrid items={productCards} />
       </section>

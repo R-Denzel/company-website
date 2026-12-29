@@ -32,7 +32,9 @@ const List = ({ title, note, items, icon }) => {
 };
 
 const questions = (product) => [
-  [`Is ${product.name} finished?`, `${product.name} is in beta. It can be opened today, and features are still being tested and refined.`],
+  [`Is ${product.name} finished?`, product.project.url
+    ? `${product.name} is in beta. It can be opened today, and features are still being tested and refined.`
+    : `Not yet. ${product.name} is in development and is not open to the public. Ask us for a demo to see what works today.`],
   ['What does it cost?', product.subscriptions ? 'Proposed subscription tiers are shown on this page. Limits for each tier are still being confirmed.' : 'Pricing has not been published. Talk to us about your needs.'],
   ['How do I get set up and supported?', 'Onboarding, support hours and the support route are agreed with you before you start.'],
   ['How is my data protected?', 'Ask us for the current privacy and security details before storing business or customer information.'],
@@ -41,6 +43,7 @@ const questions = (product) => [
 const Detail = ({ product }) => {
   const motion = usePageMotion();
   const market = useMarket();
+  const isLive = Boolean(product.project.url);
   const navigate = useNavigate();
   useSeo(`${product.name} · ${product.category}`, product.positioning);
 
@@ -60,7 +63,9 @@ const Detail = ({ product }) => {
         actions={(
           <>
             <Button size="lg" onClick={() => enquire()}>Request a demo</Button>
-            <Button size="lg" variant="secondary" href={product.project.url} onClick={() => logEvent('product_cta', { product: product.id, action: 'open_app' })}>Open the beta</Button>
+            {isLive && (
+              <Button size="lg" variant="secondary" href={product.project.url} onClick={() => logEvent('product_cta', { product: product.id, action: 'open_app' })}>Open the beta</Button>
+            )}
           </>
         )}
       >
@@ -72,12 +77,23 @@ const Detail = ({ product }) => {
         <div data-clip className="overflow-hidden rounded-xl border border-line bg-mist">
           <img src={product.project.image} alt={product.project.alt} width="1440" height="900" decoding="async" className="block w-full" />
         </div>
-        <figcaption className="mt-3 text-sm text-muted">Screenshot of the live beta, taken November 2026. Any figures shown are sample or empty data.</figcaption>
+        <figcaption className="mt-3 text-sm text-muted">{isLive
+            ? 'Screenshot of the live beta, taken November 2026. Any figures shown are sample or empty data.'
+            : 'Screenshot of the development version, taken December 2026. All names and figures are sample data.'}</figcaption>
       </figure>
 
       <section className="shell grid gap-16 section lg:grid-cols-2">
-        <List title="Seen in the live app" note="Observed in the public beta." items={product.seen} icon={Check} />
-        <List title="Still being confirmed" note="Do not rely on these until we confirm them for you." items={product.unconfirmed} icon={Clock} />
+        {isLive ? (
+          <>
+            <List title="Seen in the live app" note="Observed in the public beta." items={product.seen} icon={Check} />
+            <List title="Still being confirmed" note="Do not rely on these until we confirm them for you." items={product.unconfirmed} icon={Clock} />
+          </>
+        ) : (
+          <>
+            <List title="Built so far" note="Working in the development version." items={product.seen} icon={Check} />
+            <List title="Planned next" note="Not built yet. Plans can change." items={product.unconfirmed} icon={Clock} />
+          </>
+        )}
       </section>
 
       <section className="shell border-t border-line section" aria-labelledby="product-pricing">

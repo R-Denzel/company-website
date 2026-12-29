@@ -24,7 +24,7 @@ export const pillars = [
     description: 'Systems for customers, stock, bookings, orders and records, built around the problem you need solved.',
     deliverables: ['CRM and customer records', 'Inventory and order management', 'Booking and hospitality systems', 'Dashboards and reporting', 'School and institution workflows'],
     groups: ['business'],
-    products: ['myduka', 'checkinhq'],
+    products: ['myduka', 'checkinhq', 'proptrack'],
   },
   {
     id: 'ai-automation',

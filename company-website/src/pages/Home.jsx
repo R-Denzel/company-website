@@ -55,9 +55,9 @@ const Home = () => {
 
       <section id="selected-work" className="shell section scroll-mt-24" aria-labelledby="work-heading">
         <div className="split">
-          <h2 id="work-heading" data-split className="max-w-xl text-heading"><Headline text="Products you can try, and samples of what we build." /></h2>
+          <h2 id="work-heading" data-split className="max-w-xl text-heading"><Headline text="Our own products, and samples of what we build." /></h2>
           <p data-fade className="max-w-xl text-muted">
-            Our own products are in beta. Sample websites are demonstrations, not client projects.
+            Our own products are in beta or in development. Sample websites are demonstrations, not client projects.
           </p>
         </div>
         <div className="mt-12">

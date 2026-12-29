@@ -8,12 +8,12 @@ import { productCards } from '../data/portfolio';
 
 const Products = () => {
   const motion = usePageMotion();
-  useSeo('Products', 'MyDuka, Payro and CheckinHQ: FutureTech Africa products currently in beta.');
+  useSeo('Products', 'MyDuka, Payro, CheckinHQ and PropTrack: FutureTech Africa products in beta and in development.');
 
   return (
     <div ref={motion}>
-      <PageIntro title="Our products, in beta.">
-        Three products you can open today. Each page separates what we saw working in the live app from what is still being confirmed.
+      <PageIntro title="Our products.">
+        Three products in beta that you can open today, and PropTrack, which is still in development. Each page separates what works now from what is not ready or confirmed.
       </PageIntro>
 
       <section className="shell section">

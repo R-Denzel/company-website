@@ -1,6 +1,7 @@
 import { featuredProjects } from '../data/projects';
 
-// Only what the live applications showed on 2026-11-27 is listed as seen.
+// Only what the live applications showed on 2026-11-27 is listed as seen. PropTrack is not online:
+// its list comes from the build of 2026-12-29 (phase 1), and `unconfirmed` holds its later phases.
 // Anything else is marked as unconfirmed until the product owner verifies it.
 const shared = (name) => featuredProjects.find((project) => project.name === name);
 
@@ -62,6 +63,30 @@ export const products = [
       'Booking records and the booking workflow',
       'Customer notes and follow-up status',
       'Deposits, reporting and integrations',
+    ],
+  },
+  {
+    id: 'proptrack',
+    name: 'PropTrack',
+    status: 'In development',
+    category: 'Property and tenant management',
+    positioning: 'Property management made simple.',
+    audience: 'Landlords and property managers with rental units, and their tenants.',
+    project: shared('PropTrack'),
+    seen: [
+      'A dashboard with occupied and vacant units, expected monthly rent and leases ending soon',
+      'Properties, buildings and rental units, with rent set per unit',
+      'Tenant registration and lease records',
+      'A tenant portal showing the house, lease, monthly rent and next due date',
+      'Separate access for landlords, property managers and tenants',
+      'An activity log of changes',
+    ],
+    unconfirmed: [
+      'Recording rent payments, balances, receipts and late-payment surcharges',
+      'Automatic rent reminders by SMS, WhatsApp or email',
+      'Maintenance requests with photos',
+      'Financial reports with PDF and Excel export',
+      'Mobile money payments',
     ],
   },
 ];

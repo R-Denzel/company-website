@@ -216,6 +216,8 @@ const topics = [
     keywords: ['payro', 'split bills', 'split expenses', 'shared bills'], answer: () => productAnswer('Payro', 'Payro helps friends, families and groups split shared bills. It is currently in beta.', '/products/payro') },
   { id: 'CheckinHQ',
     keywords: ['checkinhq', 'checkin hq', 'check in hq', 'bookings app'], answer: () => productAnswer('CheckinHQ', 'CheckinHQ is simple booking management for hospitality and service businesses, currently in beta.', '/products/checkinhq') },
+  { id: 'PropTrack',
+    keywords: ['proptrack', 'prop track', 'property management', 'tenant management', 'manage tenants', 'manage my tenants', 'rental property', 'rental units', 'landlord'], answer: () => productAnswer('PropTrack', 'PropTrack is our property and tenant management system for landlords and property managers. It is still in development: properties, units, tenants and leases work today, while rent payments and reminders are planned. Ask the team for a demo.', '/products/proptrack') },
   {
     id: 'handyman',
     keywords: ['handyman', 'handy man', 'home repairs', 'plumber', 'electrician', 'repair app'],
@@ -228,7 +230,7 @@ const topics = [
     id: 'products',
     keywords: ['products', 'your apps', 'apps do you have', 'your software', 'beta'],
     answer: () => ({
-      text: 'Our products, all in beta:\n• MyDuka: point of sale and stock\n• Payro: split shared bills\n• CheckinHQ: booking management\n• Handyman App: find help for home repairs',
+      text: 'Our products. All are in beta except PropTrack, which is in development:\n• MyDuka: point of sale and stock\n• Payro: split shared bills\n• CheckinHQ: booking management\n• Handyman App: find help for home repairs\n• PropTrack: property and tenant management',
       links: [{ label: 'Products', to: '/products' }, { label: 'Our work', to: '/work' }],
       suggestions: ['Tell me about MyDuka', 'Tell me about Handyman'],
     }),

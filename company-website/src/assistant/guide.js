@@ -180,6 +180,7 @@ const PLACES = [
   place('/products/myduka', 'MyDuka', 'MyDuka', ['myduka', 'my duka']),
   place('/products/payro', 'Payro', 'Payro', ['payro']),
   place('/products/checkinhq', 'CheckinHQ', 'CheckinHQ', ['checkinhq', 'checkin hq']),
+  place('/products/proptrack', 'PropTrack', 'PropTrack', ['proptrack', 'prop track']),
   place('/products', 'our products', 'bidhaa zetu', ['products', 'bidhaa']),
   place('/consultancy#cybersecurity', 'cybersecurity', 'usalama wa mtandao', ['cybersecurity', 'security', 'usalama']),
   place('/consultancy#ict-training', 'training', 'mafunzo', ['training', 'mafunzo']),
