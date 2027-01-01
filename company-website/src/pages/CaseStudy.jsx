@@ -78,7 +78,7 @@ const Detail = ({ study }) => {
   const market = useMarket();
   const navigate = useNavigate();
   const current = useCurrentSection();
-  useSeo(`${study.title} · Case study`, study.summary);
+  useSeo();
 
   const position = industryCaseStudies.indexOf(study);
   const previous = industryCaseStudies[(position - 1 + industryCaseStudies.length) % industryCaseStudies.length];

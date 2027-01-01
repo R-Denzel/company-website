@@ -12,7 +12,7 @@ const Consultancy = () => {
   const motion = usePageMotion();
   const market = useMarket();
   const navigate = useNavigate();
-  useSeo('Business & Technology Consultancy', consultancyIntro.subheading);
+  useSeo();
 
   const discuss = () => navigate('/contact', { state: { enquiry: { market: market.code, service: consultancyCta.service } } });
 

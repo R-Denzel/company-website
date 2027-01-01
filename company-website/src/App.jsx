@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react';
 import Header from './components/Header';
 import Footer from './components/Footer';
+import AnalyticsNotice from './components/AnalyticsNotice';
 import Danielle from './components/Danielle';
 import PageTransition from './components/PageTransition';
 import Home from './pages/Home';
@@ -13,6 +14,7 @@ import Contact from './pages/Contact';
 import Market from './pages/Market';
 import Opportunities from './pages/Opportunities';
 import Pricing from './pages/Pricing';
+import Privacy from './pages/Privacy';
 import Product from './pages/Product';
 import Products from './pages/Products';
 import Solution from './pages/Solution';
@@ -31,6 +33,7 @@ const pageNames = {
   opportunities: 'Opportunities',
   portfolio: 'Work',
   pricing: 'Pricing',
+  privacy: 'Privacy',
   products: 'Products',
   projects: 'Solutions',
   solutions: 'Solutions',
@@ -94,6 +97,7 @@ function App() {
                   <Route path="/team" element={<Team />} />
                   <Route path="/opportunities" element={<Opportunities />} />
                   <Route path="/contact" element={<Contact />} />
+                  <Route path="/privacy" element={<Privacy />} />
                   {/* Earlier addresses keep working. */}
                   <Route path="/projects" element={<Solutions />} />
                   <Route path="/portfolio" element={<Work />} />
@@ -105,8 +109,10 @@ function App() {
           ))}
         </PageTransition>
         <Danielle />
+        <AnalyticsNotice />
       </div>
-      <Analytics />
+      {/* Vercel's counter exists only on Vercel. */}
+      {window.location.hostname.endsWith('.vercel.app') && <Analytics />}
     </Router>
   );
 }

@@ -78,10 +78,7 @@ const VoiceBridge = () => {
   const motion = usePageMotion();
   const navigate = useNavigate();
   const market = useMarket();
-  useSeo(
-    'VoiceBridge AI receptionist demo',
-    'Try VoiceBridge AI: an interactive AI voice receptionist that answers enquiries, collects details and prepares appointment requests.',
-  );
+  useSeo();
 
   const discuss = () => navigate('/contact', { state: { enquiry: { market: market.code, service: 'VoiceBridge AI receptionist' } } });
 

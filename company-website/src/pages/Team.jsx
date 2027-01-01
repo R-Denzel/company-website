@@ -7,7 +7,7 @@ import { teamMembers } from '../data/team';
 
 const Team = () => {
   const motion = usePageMotion();
-  useSeo('Team', 'The people and roles behind FutureTech Africa.');
+  useSeo();
 
   return (
     <div ref={motion}>

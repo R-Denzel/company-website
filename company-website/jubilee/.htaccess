@@ -20,6 +20,10 @@
   # browser quietly uses its built-in engine when this address answers "not found".
   RewriteRule ^api/ - [R=404,L]
 
+  # Pages with their own title and description, for search engines and link previews.
+  RewriteCond %{DOCUMENT_ROOT}/pages/$1.html -f
+  RewriteRule ^(.+?)/?$ /pages/$1.html [L]
+
   # Real files and folders are served as they are; everything else is the app.
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
@@ -38,17 +42,19 @@
     ExpiresDefault "access plus 1 month"
   </FilesMatch>
   # The page itself must always be fresh, so an update shows straight away.
-  <FilesMatch "^index\.html$">
+  <FilesMatch "\.(html|xml|txt)$">
     ExpiresDefault "access plus 0 seconds"
   </FilesMatch>
 </IfModule>
 
 <IfModule mod_headers.c>
-  <FilesMatch "^index\.html$">
+  <FilesMatch "\.html$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  # The invented sample shops are demonstrations, so they stay out of search results.
+  Header always set X-Robots-Tag "noindex" "expr=%{THE_REQUEST} =~ m#\s/work/(karafuu|tech-shop|bookease/demo)#"
 </IfModule>
 
 Options -Indexes

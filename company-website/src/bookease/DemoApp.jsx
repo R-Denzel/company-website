@@ -27,7 +27,7 @@ const Frame = ({ role, children, version }) => (
 const DemoApp = () => {
   const [confirming, setConfirming] = useState(false);
   const [version, setVersion] = useState(0);
-  useSeo('BookEase interactive demo', 'Try the BookEase concept as a customer, a business owner and an employee. Sample data only.');
+  useSeo();
   const view = (role, element) => <Frame role={role} version={version}>{element}</Frame>;
 
   return (

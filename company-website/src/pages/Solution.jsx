@@ -16,7 +16,7 @@ const Detail = ({ pillar }) => {
   const motion = usePageMotion();
   const market = useMarket();
   const navigate = useNavigate();
-  useSeo(pillar.name, pillar.summary);
+  useSeo();
 
   const related = pillar.products.map(findProduct).filter(Boolean);
 

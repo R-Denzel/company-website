@@ -5,6 +5,7 @@ import { ASSISTANT, GREETING, STARTERS } from '../assistant/danielle';
 import { converse, handover } from '../assistant/guide';
 import { spoken } from '../assistant/spoken';
 import { SW_GREETING, SW_STARTERS } from '../assistant/swahili';
+import { logEvent } from '../lib/analytics';
 import { setMarket, useMarket } from '../lib/preferences';
 import DanielleFace from './DanielleFace';
 import { sampleFor } from '../samples/registry';
@@ -13,7 +14,7 @@ import { createCallListener, describeRecognitionError, getSpeechSupport, hasVoic
 const linkClass = 'rounded-full border border-brand-deep/30 bg-paper px-3 py-1.5 text-xs font-medium text-brand-deep transition-colors hover:border-brand-deep';
 
 const AnswerLink = ({ link, onNavigate }) => (link.href ? (
-  <a href={link.href} target={link.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" className={linkClass}>
+  <a href={link.href} onClick={() => link.href.startsWith('https://wa.me/') && logEvent('whatsapp_click', { from: 'danielle' })} target={link.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" className={linkClass}>
     {link.label}
   </a>
 ) : (

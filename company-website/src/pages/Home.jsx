@@ -27,7 +27,7 @@ const workflow = [
 const Home = () => {
   const selector = useServiceSelector();
   const motion = usePageMotion();
-  useSeo('', 'FutureTech Africa develops financial technology, business systems, intelligent automation and custom software for African organisations.');
+  useSeo();
 
   return (
     <div ref={motion}>

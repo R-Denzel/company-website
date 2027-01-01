@@ -8,7 +8,7 @@ import { productCards } from '../data/portfolio';
 
 const Products = () => {
   const motion = usePageMotion();
-  useSeo('Products', 'MyDuka, Payro, CheckinHQ and PropTrack: FutureTech Africa products in beta and in development.');
+  useSeo();
 
   return (
     <div ref={motion}>

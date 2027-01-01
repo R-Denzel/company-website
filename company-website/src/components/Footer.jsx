@@ -21,6 +21,7 @@ const company = [
   { name: 'Meet the team', href: '/team' },
   { name: 'Opportunities', href: '/opportunities' },
   { name: 'Contact', href: '/contact' },
+  { name: 'Privacy', href: '/privacy' },
   ...marketList.map((market) => ({ name: `Services in ${market.name}`, href: market.path })),
 ];
 

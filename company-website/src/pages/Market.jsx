@@ -17,7 +17,7 @@ const Market = ({ code }) => {
   const market = markets[code];
   const motion = usePageMotion();
   const navigate = useNavigate();
-  useSeo(`${market.name}: software, payments and business systems`, `${market.headline} Indicative prices in ${market.currency}.`);
+  useSeo();
 
   const selected = usePreferences().market;
   const hasSynced = useRef(false);

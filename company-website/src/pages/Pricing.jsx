@@ -39,7 +39,7 @@ const Pricing = () => {
   const [need, setNeed] = useState('');
   const [complexity, setComplexity] = useState({ manyLocations: false, sensitive: false });
   const [addonIds, setAddonIds] = useState([]);
-  useSeo('Pricing', `Indicative ${market.currency} pricing for websites, business systems, fintech, point of sale, automation and SEO in ${market.name}.`);
+  useSeo();
 
   const area = allPillars.find((pillar) => pillar.id === params.get('area')) || allPillars[0];
   const wantedSegment = params.get('segment');

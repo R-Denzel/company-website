@@ -51,7 +51,7 @@ const foundingGoals = [
 
 const About = () => {
   const motion = usePageMotion();
-  useSeo('About', 'Why FutureTech Africa started, and how we work with businesses and institutions.');
+  useSeo();
 
   return (
     <div ref={motion}>

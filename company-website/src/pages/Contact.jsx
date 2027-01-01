@@ -33,7 +33,7 @@ const Contact = () => {
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
   const motion = usePageMotion();
-  useSeo('Contact and discovery call', 'Request a quote or book a discovery call with FutureTech Africa in Uganda or Kenya.');
+  useSeo();
 
   // The market buttons in the header and this form always agree.
   const values = { ...form, market: preferences.market };

@@ -67,7 +67,7 @@ const Mockup = () => (
 
 const BookEase = () => {
   const motion = usePageMotion();
-  useSeo('BookEase, product concept', 'BookEase is a proposed booking and business management platform for salons, nail technicians, barbershops, spas and studios. Try the interactive demo.');
+  useSeo();
   const contact = { enquiry: { service: 'BookEase', message: 'Hello, I would like to talk about BookEase for my business.' } };
 
   return (

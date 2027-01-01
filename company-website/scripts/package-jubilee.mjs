@@ -11,6 +11,7 @@ if (!existsSync('.env.production.local') && !existsSync('.env.production') && !e
 }
 
 run(process.execPath, ['node_modules/vite/bin/vite.js', 'build']);
+run(process.execPath, ['scripts/seo.mjs']);
 copyFileSync('jubilee/.htaccess', 'dist/.htaccess');
 
 rmSync('jubilee-upload.zip', { force: true });

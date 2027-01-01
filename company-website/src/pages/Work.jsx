@@ -18,7 +18,7 @@ const formatMilestoneDate = (isoDate) =>
 
 const Work = () => {
   const motion = usePageMotion();
-  useSeo('Work', 'Research-based case studies, product walkthroughs, demonstration websites and concepts from FutureTech Africa.');
+  useSeo();
 
   return (
     <div ref={motion}>

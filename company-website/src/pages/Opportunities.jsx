@@ -32,7 +32,7 @@ const Opportunities = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const motion = usePageMotion();
-  useSeo('Opportunities', 'Send FutureTech Africa a partnership, collaboration or internship enquiry.');
+  useSeo();
 
   const handleSubmit = async (event) => {
     event.preventDefault();

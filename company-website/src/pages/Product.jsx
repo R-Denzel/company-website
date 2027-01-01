@@ -45,7 +45,7 @@ const Detail = ({ product }) => {
   const market = useMarket();
   const isLive = Boolean(product.project.url);
   const navigate = useNavigate();
-  useSeo(`${product.name} · ${product.category}`, product.positioning);
+  useSeo();
 
   useEffect(() => {
     logEvent('product_view', { product: product.id });

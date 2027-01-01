@@ -11,7 +11,7 @@ import { useMarket } from '../lib/preferences';
 const Solutions = () => {
   const motion = usePageMotion();
   const market = useMarket();
-  useSeo('Solutions', 'Fintech and payments, business systems, AI and automation, and software engineering for African organisations.');
+  useSeo();
 
   return (
     <div ref={motion}>
